@@ -14,7 +14,9 @@ ENV GRADLE_HOME=/opt/gradle/gradle-${GRADLE_VERSION}
 ENV PATH=${GRADLE_HOME}/bin:${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:/home/vscode/.opencode/bin:${PATH}
 
 USER root
-RUN apt-get update \
+# Yarn is unused; remove its stale package source from the base image.
+RUN rm -f /etc/apt/sources.list.d/yarn.list /etc/apt/sources.list.d/yarn.sources \
+    && apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl unzip libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
