@@ -1617,7 +1617,7 @@ private fun OutlinedActionPill(
         Text(
             text = text,
             style = UniconText.body16Medium,
-            color = scheme.onSurface
+            color = scheme.primary
         )
     }
 }

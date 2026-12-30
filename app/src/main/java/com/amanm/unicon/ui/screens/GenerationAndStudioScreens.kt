@@ -4,6 +4,7 @@ import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -144,14 +145,39 @@ private val StreamTileColors = listOf(
     Color(0xFFE9D4F5)
 )
 
-private val StudioGridColors = listOf(
-    Color(0xFFE6C2FF),
-    Color(0xFFFFE794),
-    Color(0xFFEEDBF8),
-    Color(0xFFD7E3FF),
-    Color(0xFFC6F4D6),
-    Color(0xFFFFD6E7),
-    Color(0xFFFFDAD6)
+private data class StudioGridPalette(
+    val backgrounds: List<Color>,
+    val glyphs: List<Color>
+)
+
+private val LightStudioGridPalette = StudioGridPalette(
+    backgrounds = listOf(
+        Color(0xFFE6C2FF), Color(0xFFFFE794), Color(0xFFEEDBF8), Color(0xFFD7E3FF),
+        Color(0xFFC6F4D6), Color(0xFFFFD6E7), Color(0xFFFFDAD6), Color(0xFFD7E3FF),
+        Color(0xFFE6C2FF), Color(0xFFEEDBF8), Color(0xFFC6F4D6), Color(0xFFFFE794),
+        Color(0xFFFFD6E7), Color(0xFFD7E3FF), Color(0xFFE6C2FF), Color(0xFFEEDBF8)
+    ),
+    glyphs = listOf(
+        Color(0xFF210538), Color(0xFF2C2000), Color(0xFF280D3C), Color(0xFF0A165E),
+        Color(0xFF0B3D20), Color(0xFF310B1F), Color(0xFF410002), Color(0xFF0A165E),
+        Color(0xFF210538), Color(0xFF280D3C), Color(0xFF0B3D20), Color(0xFF2C2000),
+        Color(0xFF310B1F), Color(0xFF0A165E), Color(0xFF210538), Color(0xFF280D3C)
+    )
+)
+
+private val DarkStudioGridPalette = StudioGridPalette(
+    backgrounds = listOf(
+        Color(0xFF432459), Color(0xFF523E00), Color(0xFF432459), Color(0xFF263B5C),
+        Color(0xFF16452E), Color(0xFF542344), Color(0xFF572830), Color(0xFF263B5C),
+        Color(0xFF432459), Color(0xFF432459), Color(0xFF16452E), Color(0xFF523E00),
+        Color(0xFF432459), Color(0xFF263B5C), Color(0xFF542344), Color(0xFF572830)
+    ),
+    glyphs = listOf(
+        Color(0xFFDDA8FF), Color(0xFFFFE57F), Color(0xFFF2DEFF), Color(0xFFC4DCFF),
+        Color(0xFF7CE2A6), Color(0xFFFFD6E7), Color(0xFFFFDAD6), Color(0xFFC4DCFF),
+        Color(0xFFDDA8FF), Color(0xFFF2DEFF), Color(0xFF7CE2A6), Color(0xFFFFE57F),
+        Color(0xFFDDA8FF), Color(0xFFC4DCFF), Color(0xFFFFD6E7), Color(0xFFFFDAD6)
+    )
 )
 
 private val RedesignColorOptions = listOf(
@@ -167,6 +193,7 @@ private data class StudioGridEntry(
     val label: String,
     val category: String,
     val backgroundColor: Color,
+    val glyphColor: Color = PastelGlyph,
     val icon: ImageVector? = null,
     val imagePath: String? = null,
     val isMissing: Boolean = false,
@@ -896,11 +923,11 @@ private fun StudioGridCell(
                     contentAlignment = Alignment.Center
                 ) {
                     entry.icon?.let { icon ->
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = PastelGlyph,
-                            modifier = Modifier.size(30.dp)
+                                        Icon(
+                                            imageVector = icon,
+                                            contentDescription = null,
+                                            tint = entry.glyphColor,
+                                            modifier = Modifier.size(30.dp)
                         )
                     }
                 }
@@ -984,6 +1011,7 @@ fun PackStudioScreen(
     onOpenIcon: (String) -> Unit
 ) {
     val pack = state.currentPack
+    val gridPalette = if (isSystemInDarkTheme()) DarkStudioGridPalette else LightStudioGridPalette
     var selectedCategory by remember { mutableStateOf("All") }
 
     val placeholderEntries = listOf(
@@ -991,112 +1019,128 @@ fun PackStudioScreen(
             key = "phone",
             label = stringResource(R.string.studio_placeholder_phone),
             category = "System",
-            backgroundColor = StudioGridColors[0],
+            backgroundColor = gridPalette.backgrounds[0],
+            glyphColor = gridPalette.glyphs[0],
             icon = Icons.Rounded.Call
         ),
         StudioGridEntry(
             key = "camera",
             label = stringResource(R.string.studio_placeholder_camera),
             category = "System",
-            backgroundColor = StudioGridColors[1],
+            backgroundColor = gridPalette.backgrounds[1],
+            glyphColor = gridPalette.glyphs[1],
             icon = Icons.Rounded.PhotoCamera
         ),
         StudioGridEntry(
             key = "messages",
             label = stringResource(R.string.studio_placeholder_messages),
             category = "Social",
-            backgroundColor = StudioGridColors[2],
+            backgroundColor = gridPalette.backgrounds[2],
+            glyphColor = gridPalette.glyphs[2],
             icon = Icons.Rounded.ChatBubble
         ),
         StudioGridEntry(
             key = "maps",
             label = stringResource(R.string.studio_placeholder_maps),
             category = "Google",
-            backgroundColor = StudioGridColors[3],
+            backgroundColor = gridPalette.backgrounds[3],
+            glyphColor = gridPalette.glyphs[3],
             icon = Icons.Rounded.Map
         ),
         StudioGridEntry(
             key = "music",
             label = stringResource(R.string.studio_placeholder_music),
             category = "Google",
-            backgroundColor = StudioGridColors[4],
+            backgroundColor = gridPalette.backgrounds[4],
+            glyphColor = gridPalette.glyphs[4],
             icon = Icons.Rounded.MusicNote
         ),
         StudioGridEntry(
             key = "photos",
             label = stringResource(R.string.studio_placeholder_photos),
             category = "Google",
-            backgroundColor = StudioGridColors[5],
+            backgroundColor = gridPalette.backgrounds[5],
+            glyphColor = gridPalette.glyphs[5],
             icon = Icons.Rounded.PhotoLibrary
         ),
         StudioGridEntry(
             key = "gmail",
             label = stringResource(R.string.studio_placeholder_gmail),
             category = "Google",
-            backgroundColor = StudioGridColors[6],
+            backgroundColor = gridPalette.backgrounds[6],
+            glyphColor = gridPalette.glyphs[6],
             icon = Icons.Rounded.Mail
         ),
         StudioGridEntry(
             key = "chrome",
             label = stringResource(R.string.studio_placeholder_chrome),
             category = "Google",
-            backgroundColor = StudioGridColors[3],
+            backgroundColor = gridPalette.backgrounds[7],
+            glyphColor = gridPalette.glyphs[7],
             icon = Icons.Rounded.Language
         ),
         StudioGridEntry(
             key = "calendar",
             label = stringResource(R.string.studio_placeholder_calendar),
             category = "Google",
-            backgroundColor = StudioGridColors[0],
+            backgroundColor = gridPalette.backgrounds[8],
+            glyphColor = gridPalette.glyphs[8],
             icon = Icons.Rounded.CalendarToday
         ),
         StudioGridEntry(
             key = "clock",
             label = stringResource(R.string.studio_placeholder_clock),
             category = "System",
-            backgroundColor = StudioGridColors[2],
+            backgroundColor = gridPalette.backgrounds[9],
+            glyphColor = gridPalette.glyphs[9],
             icon = Icons.Rounded.Schedule
         ),
         StudioGridEntry(
             key = "calc",
             label = stringResource(R.string.studio_placeholder_calc),
             category = "Google",
-            backgroundColor = StudioGridColors[4],
+            backgroundColor = gridPalette.backgrounds[10],
+            glyphColor = gridPalette.glyphs[10],
             icon = Icons.Rounded.Calculate
         ),
         StudioGridEntry(
             key = "wallet",
             label = stringResource(R.string.studio_placeholder_wallet),
             category = "Google",
-            backgroundColor = StudioGridColors[1],
+            backgroundColor = gridPalette.backgrounds[11],
+            glyphColor = gridPalette.glyphs[11],
             icon = Icons.Rounded.AccountBalanceWallet
         ),
         StudioGridEntry(
             key = "notes",
             label = stringResource(R.string.studio_placeholder_notes),
             category = "Google",
-            backgroundColor = StudioGridColors[5],
+            backgroundColor = gridPalette.backgrounds[12],
+            glyphColor = gridPalette.glyphs[12],
             icon = Icons.Rounded.Description
         ),
         StudioGridEntry(
             key = "weather",
             label = stringResource(R.string.studio_placeholder_weather),
             category = "Google",
-            backgroundColor = StudioGridColors[3],
+            backgroundColor = gridPalette.backgrounds[13],
+            glyphColor = gridPalette.glyphs[13],
             icon = Icons.Rounded.WbSunny
         ),
         StudioGridEntry(
             key = "files",
             label = stringResource(R.string.studio_placeholder_files),
             category = "System",
-            backgroundColor = StudioGridColors[0],
+            backgroundColor = gridPalette.backgrounds[14],
+            glyphColor = gridPalette.glyphs[14],
             icon = Icons.Rounded.Folder
         ),
         StudioGridEntry(
             key = "settings",
             label = stringResource(R.string.studio_placeholder_settings),
             category = "System",
-            backgroundColor = StudioGridColors[2],
+            backgroundColor = gridPalette.backgrounds[15],
+            glyphColor = gridPalette.glyphs[15],
             icon = Icons.Rounded.Settings
         )
     )
@@ -1106,7 +1150,8 @@ fun PackStudioScreen(
             key = icon.packageName,
             label = icon.appLabel,
             category = icon.category,
-            backgroundColor = StudioGridColors[index % StudioGridColors.size],
+            backgroundColor = gridPalette.backgrounds[index % gridPalette.backgrounds.size],
+            glyphColor = gridPalette.glyphs[index % gridPalette.glyphs.size],
             imagePath = icon.imagePath,
             isMissing = icon.isMissing || icon.imagePath.isBlank(),
             packageName = icon.packageName
