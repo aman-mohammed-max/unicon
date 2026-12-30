@@ -427,7 +427,8 @@ fun SelectionControl(
     selected: Boolean,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    tint: Color = MaterialTheme.colorScheme.primary
+    tint: Color = MaterialTheme.colorScheme.primary,
+    unselectedTint: Color = MaterialTheme.colorScheme.onSurfaceVariant
 ) {
     Box(
         modifier = modifier
@@ -446,7 +447,7 @@ fun SelectionControl(
             Icon(
                 imageVector = Icons.Rounded.RadioButtonUnchecked,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = unselectedTint,
                 modifier = Modifier.size(20.dp)
             )
         }

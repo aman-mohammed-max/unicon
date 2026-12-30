@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.GridView
@@ -789,6 +790,7 @@ fun PackSkillsScreen(
     onTogglePackSkill: (String) -> Unit,
     onManageGlobalSkills: () -> Unit
 ) {
+    val scheme = MaterialTheme.colorScheme
     val packName = state.currentPack?.name?.takeIf { it.isNotBlank() }
         ?: state.draft.name.ifBlank { stringResource(R.string.skills_pack_fallback_title) }
     val selectedCount = state.skills.count { it.id in state.draft.selectedSkillIds }
@@ -835,9 +837,14 @@ fun PackSkillsScreen(
                                 title = skill.name,
                                 subtitle = skill.description,
                                 leadingIcon = iconForSkill(skill),
+                                leadingTint = scheme.primary,
                                 onClick = { onTogglePackSkill(skill.id) },
                                 trailing = {
-                                    SelectionControl(selected = selected)
+                                    SelectionControl(
+                                        selected = selected,
+                                        tint = scheme.primary,
+                                        unselectedTint = scheme.outline
+                                    )
                                 }
                             )
                         }
@@ -848,6 +855,15 @@ fun PackSkillsScreen(
                     title = stringResource(R.string.skills_pack_manage_title),
                     subtitle = stringResource(R.string.skills_pack_manage_subtitle),
                     leadingIcon = Icons.Rounded.Tune,
+                    leadingTint = scheme.primary,
+                    trailing = {
+                        Icon(
+                            imageVector = Icons.Rounded.ChevronRight,
+                            contentDescription = null,
+                            tint = scheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    },
                     onClick = onManageGlobalSkills
                 )
             }
