@@ -465,8 +465,14 @@ fun UniconApp(
                         ApplyAndSaveScreen(
                             state = state,
                             onBack = { navController.popBackStack() },
+                            onBackToPacks = {
+                                if (!navController.popBackStack(Routes.MY_PACKS, inclusive = false)) {
+                                    navController.navigate(Routes.MY_PACKS) {
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
                             onApplyLauncher = viewModel::applyPackToLauncher,
-                            onOpenLauncherOptions = { navController.navigate(Routes.LAUNCHER_OPTIONS) },
                             onSaveZipImages = {
                                 val fileName = "${state.currentPack?.name ?: "unicon-pack"}.zip"
                                 packZipExportCreator.launch(fileName)

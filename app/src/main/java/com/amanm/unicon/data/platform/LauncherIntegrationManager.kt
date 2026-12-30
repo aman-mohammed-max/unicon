@@ -24,16 +24,16 @@ class LauncherIntegrationManager(private val context: Context) {
 
     private val knownLaunchers = listOf(
         LauncherCandidate(
+            packageName = "app.lawnchair",
+            displayName = "Lawnchair",
+            supportsDirectApply = true,
+            applyAction = "ch.deletescape.lawnchair.APPLY_ICONS"
+        ),
+        LauncherCandidate(
             packageName = "com.teslacoilsw.launcher",
             displayName = "Nova Launcher",
             supportsDirectApply = true,
             applyAction = "com.teslacoilsw.launcher.APPLY_ICON_THEME"
-        ),
-        LauncherCandidate(
-            packageName = "app.lawnchair",
-            displayName = "Lawnchair 14",
-            supportsDirectApply = true,
-            applyAction = "ch.deletescape.lawnchair.APPLY_ICONS"
         ),
         LauncherCandidate(
             packageName = "bitpit.launcher",
@@ -55,10 +55,12 @@ class LauncherIntegrationManager(private val context: Context) {
         val candidates = knownLaunchers.map { candidate ->
             val installed = isPackageInstalled(pm, candidate.packageName) ||
                 installedHomePackages.contains(candidate.packageName)
+            val isActive = activeLauncher == candidate.displayName ||
+                (candidate.packageName == "app.lawnchair" && activeLauncher == "Lawnchair 14")
             val desc = when {
                 !candidate.supportsDirectApply ->
                     if (installed) "Installed · Pinned shortcuts only (no pack API)" else "Pixel Launcher supports single-app pinned shortcuts only"
-                installed && activeLauncher == candidate.displayName -> "Detected on device · Active"
+                isActive -> "Detected on device · Active"
                 installed -> "Detected on device · Direct apply"
                 else -> "Supported icon-pack launcher"
             }
@@ -68,7 +70,7 @@ class LauncherIntegrationManager(private val context: Context) {
                 description = desc,
                 isInstalled = installed,
                 supportsDirectApply = candidate.supportsDirectApply,
-                isActive = activeLauncher == candidate.displayName
+                isActive = isActive
             )
         }
 

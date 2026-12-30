@@ -3,26 +3,19 @@
     <!-- Screen 10 — Apply & Save -->
     <string name="apply_pack_title">Apply Pack</string>
     <string name="apply_pack_icon_count">%1$d Icons</string>
-    <string name="apply_choose_launcher">Choose Your Launcher</string>
-    <string name="apply_save_on_device">Save Icon Pack on Device</string>
+    <string name="apply_choose_launcher">Apply to a launcher</string>
+    <string name="apply_save_on_device">Export</string>
     <string name="launcher_pixel_name">Pixel Launcher</string>
     <string name="launcher_nova_name">Nova Launcher</string>
-    <string name="launcher_lawnchair_name">Lawnchair 14</string>
+    <string name="launcher_lawnchair_name">Lawnchair</string>
     <string name="launcher_niagara_name">Niagara Launcher</string>
-    <string name="launcher_subtitle_adaptive_ready">Adaptive shortcut pack · Ready</string>
+    <string name="launcher_subtitle_adaptive_ready">Add individual shortcuts</string>
+    <string name="launcher_subtitle_nova">Open launcher settings to apply</string>
+    <string name="launcher_subtitle_niagara">Open icon pack settings</string>
     <string name="launcher_subtitle_direct">Detected on device · Direct apply</string>
-    <string name="launcher_subtitle_active">Material You adaptive · Active</string>
-    <string name="launcher_subtitle_material_ready">Material You adaptive · Ready</string>
-    <string name="launcher_subtitle_minimal_ready">Minimal icon override · Ready</string>
-    <string name="action_apply">Apply</string>
-    <string name="action_applied">Applied</string>
-    <string name="action_open">Open</string>
-    <string name="applied_snackbar">Applied %1$s to %2$s</string>
-    <string name="save_apk_title">Installable Icon Pack (.apk)</string>
-    <string name="save_apk_subtitle">Works with all Android icon launchers</string>
-    <string name="save_zip_title">Save Icon Images (.zip)</string>
-    <string name="save_zip_subtitle">%1$d circular PNG icons in Downloads</string>
-    <string name="action_save">Save</string>
+    <string name="launcher_subtitle_active">Current launcher · Pack applied</string>
+    <string name="save_zip_title">Save icon images</string>
+    <string name="save_zip_subtitle">Choose where to save the PNG archive</string>
 
     <!-- Screen 11 — Settings -->
     <string name="settings_title">Settings</string>
@@ -53,7 +46,7 @@
     <string name="action_export">Export</string>
     <string name="action_import">Import</string>
     <string name="backup_privacy_title">On-Device Privacy</string>
-    <string name="backup_privacy_body">Zero analytics, zero cloud accounts. Your ChatGPT token and API keys are encrypted in AndroidKeyStore and sent only to your chosen AI provider.</string>
+    <string name="backup_privacy_body">Packs are stored on this device. Generating icons sends the prompt and selected design guidance to your chosen provider.</string>
     <string name="backup_github_title">Source Code on GitHub</string>
     <string name="backup_github_subtitle">MIT License · Jetpack Compose M3</string>
     <string name="backup_version_title">Unicon v%1$s</string>

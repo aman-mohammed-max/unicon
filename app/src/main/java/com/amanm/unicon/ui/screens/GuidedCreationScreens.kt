@@ -61,7 +61,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
@@ -96,6 +98,7 @@ import com.amanm.unicon.ui.components.UniconField
 import com.amanm.unicon.ui.components.UniconSwitch
 import com.amanm.unicon.ui.components.UnsavedChangesDialog
 import com.amanm.unicon.ui.theme.LocalUniconColors
+import com.amanm.unicon.ui.theme.ScallopedShape
 import com.amanm.unicon.ui.theme.UniconText
 import com.amanm.unicon.ui.theme.uniconStyle
 
@@ -537,8 +540,10 @@ private fun IconFamilyStudy() {
         IconFamilyArtwork(
             icon = Icons.Rounded.PhotoCamera,
             iconSize = 68.dp,
-            silhouetteColor = null,
-            glyphColor = scheme.primary,
+            silhouetteColor = scheme.tertiaryContainer,
+            glyphColor = scheme.onTertiaryContainer,
+            silhouetteShape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
+            rotation = 9f,
             modifier = Modifier
                 .offset(x = (22f * scale).dp, y = (16f * scale).dp)
                 .size((144f * scale).dp)
@@ -546,8 +551,10 @@ private fun IconFamilyStudy() {
         IconFamilyArtwork(
             icon = Icons.Rounded.Call,
             iconSize = 45.dp,
-            silhouetteColor = scheme.primaryContainer,
-            glyphColor = scheme.primary,
+            silhouetteColor = scheme.primary,
+            glyphColor = scheme.onPrimary,
+            silhouetteShape = CircleShape,
+            rotation = -9f,
             modifier = Modifier
                 .offset(x = (197f * scale).dp, y = (12f * scale).dp)
                 .size((95f * scale).dp)
@@ -557,6 +564,8 @@ private fun IconFamilyStudy() {
             iconSize = 47.dp,
             silhouetteColor = scheme.secondaryContainer,
             glyphColor = scheme.onSecondaryContainer,
+            silhouetteShape = RoundedCornerShape(25.dp),
+            rotation = 12f,
             modifier = Modifier
                 .offset(x = (244f * scale).dp, y = (98f * scale).dp)
                 .size((100f * scale).dp)
@@ -564,8 +573,10 @@ private fun IconFamilyStudy() {
         IconFamilyArtwork(
             icon = Icons.Rounded.LocalFlorist,
             iconSize = 29.dp,
-            silhouetteColor = null,
+            silhouetteColor = scheme.onPrimary,
             glyphColor = scheme.primary,
+            silhouetteShape = ScallopedShape(lobes = 8, depthFraction = 0.14f),
+            rotation = -8f,
             modifier = Modifier
                 .offset(x = (119f * scale).dp, y = (137f * scale).dp)
                 .size((62f * scale).dp)
@@ -579,13 +590,17 @@ private fun IconFamilyArtwork(
     iconSize: Dp,
     silhouetteColor: Color?,
     glyphColor: Color,
+    silhouetteShape: Shape = RoundedCornerShape(24.dp),
+    rotation: Float = 0f,
     modifier: Modifier = Modifier
 ) {
     Box(
-        modifier = modifier.then(
+        modifier = modifier
+            .rotate(rotation)
+            .then(
             if (silhouetteColor != null) {
                 Modifier
-                    .clip(RoundedCornerShape(24.dp))
+                    .clip(silhouetteShape)
                     .background(silhouetteColor)
             } else {
                 Modifier
@@ -912,10 +927,7 @@ fun SamplePreviewScreen(
                                 for (row in 0..1) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(
-                                            8.dp,
-                                            Alignment.CenterHorizontally
-                                        ),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         for (col in 0..2) {

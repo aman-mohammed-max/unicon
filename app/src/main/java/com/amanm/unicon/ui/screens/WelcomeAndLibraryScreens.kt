@@ -54,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -967,10 +968,11 @@ private fun IconFamilyStudy(
         // Artwork 0 — photo camera, 144x144 at (22,16)
         StudyArtwork(
             icon = Icons.Rounded.PhotoCamera,
-            background = MaterialTheme.colorScheme.primaryContainer,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            shape = RoundedCornerShape(46.dp),
+            background = MaterialTheme.colorScheme.tertiaryContainer,
+            tint = MaterialTheme.colorScheme.onTertiaryContainer,
+            shape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
             iconSize = 68.dp * scale,
+            rotation = 9f,
             modifier = Modifier
                 .offset(x = 22.dp * scale, y = 16.dp)
                 .size(144.dp * scale)
@@ -978,10 +980,11 @@ private fun IconFamilyStudy(
         // Artwork 1 — call, 95x95 at (197,12)
         StudyArtwork(
             icon = Icons.Rounded.Call,
-            background = MaterialTheme.colorScheme.tertiaryContainer,
-            tint = MaterialTheme.colorScheme.onTertiaryContainer,
+            background = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.onPrimary,
             shape = CircleShape,
             iconSize = 45.dp * scale,
+            rotation = -9f,
             modifier = Modifier
                 .offset(x = 197.dp * scale, y = 12.dp)
                 .size(95.dp * scale)
@@ -989,10 +992,11 @@ private fun IconFamilyStudy(
         // Artwork 2 — chat, 100x100 at (244,98)
         StudyArtwork(
             icon = Icons.Rounded.ChatBubble,
-            background = LocalUniconColors.current.successContainer,
-            tint = LocalUniconColors.current.success,
-            shape = RoundedCornerShape(30.dp * scale),
+            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            background = MaterialTheme.colorScheme.secondaryContainer,
+            shape = RoundedCornerShape(25.dp * scale),
             iconSize = 47.dp * scale,
+            rotation = 12f,
             modifier = Modifier
                 .offset(x = 244.dp * scale, y = 98.dp)
                 .size(100.dp * scale)
@@ -1000,10 +1004,11 @@ private fun IconFamilyStudy(
         // Artwork 3 — local florist, 62x62 at (119,137)
         StudyArtwork(
             icon = Icons.Rounded.LocalFlorist,
-            background = MaterialTheme.colorScheme.secondaryContainer,
-            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-            shape = CircleShape,
+            background = MaterialTheme.colorScheme.onPrimary,
+            tint = MaterialTheme.colorScheme.primary,
+            shape = ScallopedShape(lobes = 8, depthFraction = 0.14f),
             iconSize = 29.dp * scale,
+            rotation = -8f,
             modifier = Modifier
                 .offset(x = 119.dp * scale, y = 137.dp)
                 .size(62.dp * scale)
@@ -1018,10 +1023,12 @@ private fun StudyArtwork(
     tint: Color,
     shape: androidx.compose.ui.graphics.Shape,
     iconSize: Dp,
+    rotation: Float,
     modifier: Modifier = Modifier
 ) {
     Box(
         modifier = modifier
+            .rotate(rotation)
             .clip(shape)
             .background(background),
         contentAlignment = Alignment.Center

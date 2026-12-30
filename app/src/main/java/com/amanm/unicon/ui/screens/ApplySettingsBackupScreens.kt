@@ -89,32 +89,17 @@ import com.amanm.unicon.ui.components.UniconSwitch
 import com.amanm.unicon.ui.theme.ClusterShapes
 import com.amanm.unicon.ui.theme.LocalUniconColors
 import com.amanm.unicon.ui.theme.UniconText
+import com.amanm.unicon.ui.theme.uniconStyle
 
 private const val UNICON_GITHUB_URL = "https://github.com/aman-mohammed-max/unicon"
 
-private val PillLabelStyle = UniconText.body13.copy(fontWeight = FontWeight.Bold)
-private val SectionHeadingStyle = UniconText.body13.copy(fontWeight = FontWeight.Bold)
+private val PillLabelStyle = uniconStyle(13f, FontWeight.Bold, 16f / 13f)
+private val SectionHeadingStyle = UniconText.title22.copy(lineHeight = 31.sp)
 private val SettingsTitle14Style = UniconText.title15.copy(fontSize = 14.sp, lineHeight = 18.sp)
 private val SettingsBody12Style = UniconText.body12.copy(lineHeight = 14.sp)
 
 @Composable
 private fun fallbackLaunchers(): List<LauncherOptionInfo> = listOf(
-    LauncherOptionInfo(
-        packageName = "com.google.android.apps.nexuslauncher",
-        displayName = stringResource(R.string.launcher_pixel_name),
-        description = stringResource(R.string.launcher_subtitle_adaptive_ready),
-        isInstalled = false,
-        supportsDirectApply = false,
-        isActive = false
-    ),
-    LauncherOptionInfo(
-        packageName = "com.teslacoilsw.launcher",
-        displayName = stringResource(R.string.launcher_nova_name),
-        description = stringResource(R.string.launcher_subtitle_direct),
-        isInstalled = true,
-        supportsDirectApply = true,
-        isActive = false
-    ),
     LauncherOptionInfo(
         packageName = "app.lawnchair",
         displayName = stringResource(R.string.launcher_lawnchair_name),
@@ -124,11 +109,27 @@ private fun fallbackLaunchers(): List<LauncherOptionInfo> = listOf(
         isActive = true
     ),
     LauncherOptionInfo(
+        packageName = "com.teslacoilsw.launcher",
+        displayName = stringResource(R.string.launcher_nova_name),
+        description = stringResource(R.string.launcher_subtitle_nova),
+        isInstalled = true,
+        supportsDirectApply = true,
+        isActive = false
+    ),
+    LauncherOptionInfo(
         packageName = "bitpit.launcher",
         displayName = stringResource(R.string.launcher_niagara_name),
-        description = stringResource(R.string.launcher_subtitle_minimal_ready),
+        description = stringResource(R.string.launcher_subtitle_niagara),
         isInstalled = false,
         supportsDirectApply = true,
+        isActive = false
+    ),
+    LauncherOptionInfo(
+        packageName = "com.google.android.apps.nexuslauncher",
+        displayName = stringResource(R.string.launcher_pixel_name),
+        description = stringResource(R.string.launcher_subtitle_adaptive_ready),
+        isInstalled = false,
+        supportsDirectApply = false,
         isActive = false
     )
 )
@@ -140,14 +141,13 @@ private fun fallbackLaunchers(): List<LauncherOptionInfo> = listOf(
 fun ApplyAndSaveScreen(
     state: UniconUiState,
     onBack: () -> Unit,
+    onBackToPacks: () -> Unit,
     onApplyLauncher: (LauncherOptionInfo) -> Unit,
-    onOpenLauncherOptions: () -> Unit,
     onSaveZipImages: () -> Unit
 ) {
     val pack = state.currentPack
     val launchers = if (state.launchers.isEmpty()) fallbackLaunchers() else state.launchers
     val iconCount = pack?.readyCount ?: state.packs.sumOf { it.readyCount }
-    val activeLauncher = launchers.firstOrNull { it.isActive }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -169,7 +169,7 @@ fun ApplyAndSaveScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 14.dp),
+                .padding(16.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column(
@@ -177,244 +177,77 @@ fun ApplyAndSaveScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(R.string.apply_choose_launcher),
-                        style = SectionHeadingStyle,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        launchers.forEachIndexed { index, launcher ->
-                            LauncherApplyRow(
-                                launcher = launcher,
-                                subtitle = launcherSubtitleText(launcher),
-                                index = index,
-                                count = launchers.size,
-                                onClick = { onApplyLauncher(launcher) }
-                            )
-                        }
-                    }
-                }
-
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(R.string.apply_save_on_device),
-                        style = SectionHeadingStyle,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        SavePackRow(
-                            title = stringResource(R.string.save_apk_title),
-                            subtitle = stringResource(R.string.save_apk_subtitle),
-                            index = 0,
-                            count = 2,
-                            onClick = onOpenLauncherOptions
-                        )
-                        SavePackRow(
-                            title = stringResource(R.string.save_zip_title),
-                            subtitle = stringResource(R.string.save_zip_subtitle, iconCount),
-                            index = 1,
-                            count = 2,
-                            onClick = onSaveZipImages
+                Text(
+                    text = stringResource(R.string.apply_choose_launcher),
+                    style = SectionHeadingStyle,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                GroupedSettings {
+                    launchers.forEach { launcher ->
+                        GroupedSettingRow(
+                            title = launcher.displayName,
+                            subtitle = launcherSubtitleText(launcher),
+                            leadingIcon = launcherIcon(launcher.packageName),
+                            onClick = { onApplyLauncher(launcher) },
+                            trailing = if (launcher.isActive) {
+                                {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Check,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                            } else {
+                                null
+                            }
                         )
                     }
                 }
-            }
 
-            if (activeLauncher != null && pack != null) {
-                AppliedSnackbar(
-                    packName = pack.name,
-                    launcherName = activeLauncher.displayName,
-                    onOpen = onOpenLauncherOptions
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun LauncherApplyRow(
-    launcher: LauncherOptionInfo,
-    subtitle: String,
-    index: Int,
-    count: Int,
-    onClick: () -> Unit
-) {
-    val active = launcher.isActive
-    val shape = ClusterShapes.forIndex(index, count)
-    val containerColor = if (active) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
-    val contentColor = if (active) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-    val iconContainer = if (active) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    }
-    val iconTint = if (active) {
-        MaterialTheme.colorScheme.onPrimary
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .clickable(onClick = onClick),
-        shape = shape,
-        color = containerColor
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(70.dp)
-                .padding(horizontal = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(iconContainer),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = launcherIcon(launcher.packageName),
-                    contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
                 Text(
-                    text = launcher.displayName,
-                    style = UniconText.title15,
-                    color = contentColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    text = stringResource(R.string.apply_save_on_device),
+                    style = SectionHeadingStyle,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
-                Text(
-                    text = subtitle,
-                    style = UniconText.body12,
-                    color = if (active) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                GroupedSettings {
+                    GroupedSettingRow(
+                        title = stringResource(R.string.save_zip_title),
+                        subtitle = stringResource(R.string.save_zip_subtitle),
+                        leadingIcon = Icons.Rounded.FolderZip,
+                        onClick = onSaveZipImages
+                    )
+                }
             }
-            ClusterActionPill(
-                text = stringResource(if (active) R.string.action_applied else R.string.action_apply),
-                containerColor = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+
+            PrimaryActionButton(
+                text = stringResource(R.string.action_back_to_packs),
+                onClick = onBackToPacks,
+                height = 56.dp
             )
         }
     }
 }
 
 @Composable
-private fun SavePackRow(
-    title: String,
-    subtitle: String,
-    index: Int,
-    count: Int,
-    onClick: () -> Unit
-) {
-    val shape = ClusterShapes.forIndex(index, count)
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .clickable(onClick = onClick),
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainer
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text(
-                    text = title,
-                    style = UniconText.title15,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = subtitle,
-                    style = UniconText.body12,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            ClusterActionPill(
-                text = stringResource(R.string.action_save),
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-            )
-        }
-    }
+private fun launcherSubtitleText(launcher: LauncherOptionInfo): String = when {
+    launcher.isActive -> stringResource(R.string.launcher_subtitle_active)
+    launcher.packageName == "app.lawnchair" -> stringResource(R.string.launcher_subtitle_direct)
+    launcher.packageName == "com.teslacoilsw.launcher" -> stringResource(R.string.launcher_subtitle_nova)
+    launcher.packageName == "bitpit.launcher" -> stringResource(R.string.launcher_subtitle_niagara)
+    launcher.packageName == "com.google.android.apps.nexuslauncher" ->
+        stringResource(R.string.launcher_subtitle_adaptive_ready)
+    else -> launcher.description.ifBlank { stringResource(R.string.launcher_subtitle_direct) }
 }
 
-@Composable
-private fun AppliedSnackbar(
-    packName: String,
-    launcherName: String,
-    onOpen: () -> Unit
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(52.dp),
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.inverseSurface
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = stringResource(R.string.applied_snackbar, packName, launcherName),
-                style = UniconText.body13,
-                color = MaterialTheme.colorScheme.inverseOnSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.action_open),
-                style = PillLabelStyle,
-                color = MaterialTheme.colorScheme.inversePrimary,
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .clickable(onClick = onOpen)
-                    .padding(horizontal = 4.dp, vertical = 6.dp)
-            )
-        }
-    }
+private fun launcherIcon(packageName: String): ImageVector = when (packageName) {
+    "com.google.android.apps.nexuslauncher" -> Icons.Rounded.AddToHomeScreen
+    "app.lawnchair" -> Icons.Rounded.Home
+    "bitpit.launcher",
+    "com.teslacoilsw.launcher" -> Icons.Rounded.Apps
+    else -> Icons.Rounded.Apps
 }
 
 @Composable
@@ -438,34 +271,6 @@ private fun ClusterActionPill(
             color = contentColor,
             maxLines = 1
         )
-    }
-}
-
-@Composable
-private fun launcherSubtitleText(launcher: LauncherOptionInfo): String {
-    return when (launcher.packageName) {
-        "com.google.android.apps.nexuslauncher" -> stringResource(R.string.launcher_subtitle_adaptive_ready)
-        "com.teslacoilsw.launcher" -> stringResource(R.string.launcher_subtitle_direct)
-        "app.lawnchair" -> if (launcher.isActive) {
-            stringResource(R.string.launcher_subtitle_active)
-        } else {
-            stringResource(R.string.launcher_subtitle_material_ready)
-        }
-        "bitpit.launcher" -> stringResource(R.string.launcher_subtitle_minimal_ready)
-        else -> when {
-            launcher.isActive -> stringResource(R.string.launcher_subtitle_active)
-            !launcher.supportsDirectApply -> stringResource(R.string.launcher_subtitle_adaptive_ready)
-            else -> launcher.description.ifBlank { stringResource(R.string.launcher_subtitle_direct) }
-        }
-    }
-}
-
-private fun launcherIcon(packageName: String): ImageVector {
-    return when (packageName) {
-        "com.google.android.apps.nexuslauncher" -> Icons.Rounded.Smartphone
-        "app.lawnchair" -> Icons.Rounded.Widgets
-        "bitpit.launcher" -> Icons.Rounded.Bolt
-        else -> Icons.Rounded.Apps
     }
 }
 
@@ -933,7 +738,7 @@ fun BackupAndOpenSourceScreen(
                         )
                         Text(
                             text = stringResource(R.string.backup_privacy_title),
-                            style = UniconText.title15,
+                            style = UniconText.title15.copy(lineHeight = 19.sp),
                             color = success
                         )
                     }
@@ -1019,7 +824,7 @@ private fun BackupStackRow(
             ) {
                 Text(
                     text = title,
-                    style = UniconText.title15,
+                    style = UniconText.title15.copy(lineHeight = 19.sp),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -1080,12 +885,12 @@ private fun OpenSourceRow(
             ) {
                 Text(
                     text = title,
-                    style = UniconText.title15,
+                    style = UniconText.title15.copy(fontSize = 14.sp, lineHeight = 18.sp),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = subtitle,
-                    style = UniconText.body12,
+                    style = UniconText.body12.copy(lineHeight = 14.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

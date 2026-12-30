@@ -2,6 +2,7 @@ package com.amanm.unicon.ui.screens
 
 import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -66,11 +67,11 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Undo
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -86,6 +87,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
@@ -404,7 +408,11 @@ private fun GenStepRow(
         )
         Text(
             text = text,
-            style = if (emphasized) UniconText.body13Medium else UniconText.body13,
+            style = if (emphasized) {
+                UniconText.body13Medium.copy(lineHeight = 15.sp)
+            } else {
+                UniconText.body13.copy(lineHeight = 15.sp)
+            },
             color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -495,21 +503,21 @@ fun GeneratingPackScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         text = completed.toString(),
-                                        style = UniconText.display46,
+                                        style = uniconStyle(48f, FontWeight.Bold, 1f),
                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.alignByBaseline()
                                     )
                                     Spacer(Modifier.width(4.dp))
                                     Text(
                                         text = stringResource(R.string.gen_progress_of, total),
-                                        style = uniconStyle(18f, FontWeight.Medium, 1.4f),
+                                        style = uniconStyle(20f, FontWeight.Medium, 1.25f),
                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.alignByBaseline()
                                     )
                                 }
                                 Text(
                                     text = stringResource(R.string.gen_designing_pack, packName),
-                                    style = UniconText.body12,
+                                    style = UniconText.body13Medium.copy(lineHeight = 15.sp),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -591,7 +599,7 @@ fun GeneratingPackScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.gen_live_icons),
-                                style = uniconStyle(16f, FontWeight.Bold, 1.4f),
+                                style = UniconText.title15.copy(fontSize = 14.sp, lineHeight = 18.sp),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
@@ -838,7 +846,7 @@ private fun StudioTopBar(
             )
             Text(
                 text = subtitle,
-                style = UniconText.body12,
+                style = UniconText.body12.copy(lineHeight = 14.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -925,7 +933,7 @@ private fun StudioGridCell(
             style = if (selected) {
                 UniconText.body12Bold
             } else {
-                uniconStyle(12f, FontWeight.Medium, 1.4f)
+                UniconText.body12Medium
             },
             color = if (selected) {
                 MaterialTheme.colorScheme.primary
@@ -1163,7 +1171,7 @@ fun PackStudioScreen(
             }
 
             LazyVerticalGrid(
-                columns = GridCells.Fixed(4),
+                columns = GridCells.FixedSize(78.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
@@ -1185,7 +1193,7 @@ fun PackStudioScreen(
                     .fillMaxWidth()
                     .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.Start
             ) {
                 Row(
                     modifier = Modifier
@@ -1393,7 +1401,7 @@ fun RedesignIconScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.redesign_prompt_label),
-                                style = UniconText.body12Medium,
+                                style = UniconText.body12Medium.copy(lineHeight = 14.sp),
                                 color = MaterialTheme.colorScheme.primary
                             )
                             BasicTextField(
@@ -1408,6 +1416,7 @@ fun RedesignIconScreen(
                                     .fillMaxWidth()
                                     .heightIn(min = 40.dp),
                                 textStyle = UniconText.body16.copy(
+                                    fontSize = 14.sp,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     lineHeight = 20.sp
                                 ),
@@ -1454,12 +1463,12 @@ fun RedesignIconScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.redesign_colors_title),
-                                style = UniconText.title16,
+                                style = UniconText.title15.copy(fontSize = 14.sp, lineHeight = 18.sp),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.redesign_colors_auto),
-                                style = UniconText.body12Medium,
+                                style = UniconText.body12Medium.copy(lineHeight = 14.sp),
                                 color = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -1710,7 +1719,7 @@ private fun WallpaperPreviewCard(
             Spacer(Modifier.height(8.dp))
             Text(
                 text = label,
-                style = UniconText.body15Medium,
+                style = UniconText.title15.copy(fontSize = 14.sp, lineHeight = 20.sp),
                 color = textColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -1719,6 +1728,7 @@ private fun WallpaperPreviewCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StyleSliderCard(
     label: String,
@@ -1738,24 +1748,24 @@ private fun StyleSliderCard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(12.dp),
+                .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 2.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(24.dp),
+                    .height(31.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
                     text = label,
-                    style = UniconText.body16Medium,
+                    style = UniconText.title17,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = valueText,
-                    style = uniconStyle(20f, FontWeight.Normal, 1.2f, display = false),
+                    style = uniconStyle(22f, FontWeight.Bold, 1.4f),
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -1765,12 +1775,48 @@ private fun StyleSliderCard(
                 valueRange = valueRange,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
-                colors = SliderDefaults.colors(
-                    thumbColor = MaterialTheme.colorScheme.primary,
-                    activeTrackColor = MaterialTheme.colorScheme.primary,
-                    inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                )
+                    .height(44.dp),
+                thumb = { Spacer(Modifier.size(0.dp)) },
+                track = { sliderState ->
+                    val activeColor = MaterialTheme.colorScheme.primary
+                    val inactiveColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                    Canvas(Modifier.fillMaxSize()) {
+                        val trackHeight = 14.dp.toPx()
+                        val thumbWidth = 5.dp.toPx()
+                        val thumbHeight = 34.dp.toPx()
+                        val thumbGap = 4.dp.toPx()
+                        val range = valueRange.endInclusive - valueRange.start
+                        val fraction = if (range == 0f) {
+                            0f
+                        } else {
+                            ((sliderState.value - valueRange.start) / range).coerceIn(0f, 1f)
+                        }
+                        val thumbStart = fraction * (size.width - thumbWidth).coerceAtLeast(0f)
+                        val activeEnd = (thumbStart - thumbGap).coerceAtLeast(0f)
+                        val inactiveStart = (thumbStart + thumbWidth + thumbGap).coerceAtMost(size.width)
+                        val trackTop = (size.height - trackHeight) / 2f
+                        val thumbTop = (size.height - thumbHeight) / 2f
+
+                        drawRoundRect(
+                            color = activeColor,
+                            topLeft = Offset(0f, trackTop),
+                            size = Size(activeEnd, trackHeight),
+                            cornerRadius = CornerRadius(trackHeight / 2f)
+                        )
+                        drawRoundRect(
+                            color = inactiveColor,
+                            topLeft = Offset(inactiveStart, trackTop),
+                            size = Size((size.width - inactiveStart).coerceAtLeast(0f), trackHeight),
+                            cornerRadius = CornerRadius(trackHeight / 2f)
+                        )
+                        drawRoundRect(
+                            color = activeColor,
+                            topLeft = Offset(thumbStart, thumbTop),
+                            size = Size(thumbWidth, thumbHeight),
+                            cornerRadius = CornerRadius(3.dp.toPx())
+                        )
+                    }
+                }
             )
         }
     }
@@ -1944,7 +1990,11 @@ fun BatchStyleScreen(
                             }
                             Text(
                                 text = stringResource(shapeLabelRes(option)),
-                                style = UniconText.body13Medium,
+                                style = uniconStyle(
+                                    size = 13f,
+                                    weight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    lineHeightPercent = 1.2f
+                                ),
                                 color = if (selected) {
                                     MaterialTheme.colorScheme.onPrimaryContainer
                                 } else {
@@ -1961,7 +2011,7 @@ fun BatchStyleScreen(
                     valueText = stringResource(R.string.batch_percent, (glyphScale * 100f).roundToInt()),
                     value = glyphScale,
                     onValueChange = { glyphScale = it },
-                    valueRange = 0.35f..0.95f
+                    valueRange = 0f..1f
                 )
                 StyleSliderCard(
                     label = stringResource(R.string.batch_corner_softness),
