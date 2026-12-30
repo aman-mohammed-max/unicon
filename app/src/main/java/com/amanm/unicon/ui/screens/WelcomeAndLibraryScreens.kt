@@ -252,7 +252,7 @@ private fun WelcomeHero(
         WelcomeHeroTile(
             icon = Icons.Rounded.MusicNote,
             background = Color(0xFFC6F4D6),
-            tint = Color(0xFF0A361D),
+            tint = Color(0xFF0B3D20),
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier
                 .offset(x = w * (46f / 412f), y = h * (292f / 476f)),
@@ -261,7 +261,7 @@ private fun WelcomeHero(
         WelcomeHeroTile(
             icon = Icons.Rounded.ChatBubble,
             background = Color(0xFFE6C2FF),
-            tint = Color(0xFF210538),
+            tint = Color(0xFF1E0A2B),
             shape = CircleShape,
             modifier = Modifier
                 .offset(x = w * (294f / 412f), y = h * (288f / 476f)),
