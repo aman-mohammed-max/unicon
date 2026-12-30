@@ -226,8 +226,9 @@ fun AddSkillScreen(
     onUrlChange: (String) -> Unit,
     onReviewLink: () -> Unit
 ) {
+    val scheme = MaterialTheme.colorScheme
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = scheme.surface,
         topBar = {
             DetailTopBar(
                 title = stringResource(R.string.skills_title_add),
@@ -265,12 +266,30 @@ fun AddSkillScreen(
                         title = stringResource(R.string.skills_add_write_title),
                         subtitle = stringResource(R.string.skills_add_write_subtitle),
                         leadingIcon = Icons.Rounded.Edit,
+                        leadingTint = scheme.primary,
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = null,
+                                tint = scheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
                         onClick = onWriteOwn
                     )
                     GroupedSettingRow(
                         title = stringResource(R.string.skills_add_file_title),
                         subtitle = stringResource(R.string.skills_add_file_subtitle),
                         leadingIcon = Icons.Rounded.UploadFile,
+                        leadingTint = scheme.primary,
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = null,
+                                tint = scheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
                         onClick = onPickMarkdownFile
                     )
                 }
@@ -280,7 +299,7 @@ fun AddSkillScreen(
                     value = state.skillImportUrlInput,
                     onValueChange = onUrlChange,
                     placeholder = stringResource(R.string.skills_add_link_placeholder),
-                    placeholderColor = MaterialTheme.colorScheme.onSurface,
+                    placeholderColor = scheme.onSurface,
                     singleLine = true,
                     minHeight = 77.dp,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
