@@ -87,6 +87,7 @@ import com.amanm.unicon.data.model.StarterStyle
 import com.amanm.unicon.ui.UniconUiState
 import com.amanm.unicon.ui.components.CircleIconButton
 import com.amanm.unicon.ui.components.DetailTopBar
+import com.amanm.unicon.ui.components.GroupedSettingRow
 import com.amanm.unicon.ui.components.PrimaryActionButton
 import com.amanm.unicon.ui.components.PrimaryPillButton
 import com.amanm.unicon.ui.theme.LocalUniconColors
@@ -969,46 +970,21 @@ fun EmptyLibraryScreen(
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
-                // Restore from backup grouped row
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(74.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainer)
-                        .clickable(onClick = onImportBackup)
-                        .padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.UploadFile,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        Text(
-                            text = restoreTitle,
-                            style = UniconText.title16,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = restoreSubtitle,
-                            style = UniconText.body15,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                GroupedSettingRow(
+                    title = restoreTitle,
+                    subtitle = restoreSubtitle,
+                    leadingIcon = Icons.Rounded.UploadFile,
+                    leadingTint = MaterialTheme.colorScheme.primary,
+                    onClick = onImportBackup,
+                    trailing = {
+                        Icon(
+                            imageVector = Icons.Rounded.ChevronRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
-                    Icon(
-                        imageVector = Icons.Rounded.ChevronRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
+                )
             }
 
             PrimaryActionButton(
