@@ -104,10 +104,10 @@ private val WelcomeHeroPill1 = Color(0xFF37194E)
 private val WelcomeHeroBlob = Color(0xFF67249B)
 private val WelcomeHeroPill2 = Color(0xFF2C1340)
 private val WelcomeHeroStar = Color(0xFFDDA8FF)
-private val WelcomeOnStar = Color(0xFF220538)
+private val WelcomeOnStar = Color(0xFF1E0A2B)
 private val WelcomeOnSurface = Color(0xFFF6EAFF)
 private val WelcomeOnSurfaceVariant = Color(0xFFCEB3E0)
-private val WelcomeTitleChipBg = Color(0xFF4E2F66)
+private val WelcomeTitleChipBg = Color(0xFF37194E)
 private val WelcomeKeyCircleBg = Color(0xFF37194E)
 
 private val WelcomeTitleStyle = uniconStyle(
@@ -337,7 +337,7 @@ private fun WelcomeThumbZone(
                     Text(
                         text = openSource,
                         style = WelcomeChipTextStyle,
-                        color = WelcomeOnSurfaceVariant
+                        color = WelcomeHeroStar
                     )
                 }
             }
@@ -365,7 +365,7 @@ private fun WelcomeThumbZone(
                 Icon(
                     imageVector = Icons.Rounded.Key,
                     contentDescription = null,
-                    tint = WelcomeOnSurfaceVariant,
+                    tint = WelcomeHeroStar,
                     modifier = Modifier.size(26.dp)
                 )
             }
