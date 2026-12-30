@@ -767,11 +767,13 @@ fun OptionPickerScreen(
                                     title = finishName(item),
                                     subtitle = stringResource(finishSubtitleRes(item)),
                                     leadingIcon = finishIcon(item),
+                                    leadingTint = scheme.primary,
                                     onClick = { chosenFinish = item },
                                     trailing = {
                                         SelectionControl(
                                             selected = chosenFinish == item,
-                                            onClick = { chosenFinish = item }
+                                            onClick = { chosenFinish = item },
+                                            unselectedTint = scheme.outline
                                         )
                                     }
                                 )
@@ -785,11 +787,13 @@ fun OptionPickerScreen(
                                     title = paletteName(item),
                                     subtitle = stringResource(paletteSubtitleRes(item)),
                                     leadingIcon = paletteIcon(item),
+                                    leadingTint = scheme.primary,
                                     onClick = { chosenPalette = item },
                                     trailing = {
                                         SelectionControl(
                                             selected = chosenPalette == item,
-                                            onClick = { chosenPalette = item }
+                                            onClick = { chosenPalette = item },
+                                            unselectedTint = scheme.outline
                                         )
                                     }
                                 )
@@ -811,11 +815,13 @@ fun OptionPickerScreen(
                                     title = shapeOptionName(item),
                                     subtitle = stringResource(shapeOptionSubtitleRes(item)),
                                     leadingIcon = shapeIcon(item),
+                                    leadingTint = scheme.primary,
                                     onClick = { chosenShape = item },
                                     trailing = {
                                         SelectionControl(
                                             selected = chosenShape == item,
-                                            onClick = { chosenShape = item }
+                                            onClick = { chosenShape = item },
+                                            unselectedTint = scheme.outline
                                         )
                                     }
                                 )
