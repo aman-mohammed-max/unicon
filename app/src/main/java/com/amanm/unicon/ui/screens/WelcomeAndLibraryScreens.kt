@@ -43,6 +43,7 @@ import androidx.compose.material.icons.rounded.Mail
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
@@ -813,6 +814,12 @@ private fun PackPreviewTile(
             Icons.Rounded.CalendarToday,
             Icons.Rounded.Folder
         )
+        pack.name.equals("Aubergine Dusk", ignoreCase = true) -> listOf(
+            Icons.Rounded.MusicNote,
+            Icons.Rounded.PhotoLibrary,
+            Icons.Rounded.Mail,
+            Icons.Rounded.Language
+        )
         else -> listOf(
             Icons.Rounded.Call,
             Icons.Rounded.PhotoCamera,
@@ -829,6 +836,18 @@ private fun PackPreviewTile(
             Color(0xFFFFE794),
             Color(0xFFC6F4D6)
         )
+        pack.name.equals("Plum Lilac", ignoreCase = true) -> listOf(
+            Color(0xFF1E0A2B),
+            Color(0xFFFFD426),
+            Color(0xFF12452B),
+            Color(0xFF263B5C)
+        )
+        pack.name.equals("Aubergine Dusk", ignoreCase = true) -> listOf(
+            Color(0xFF16452E),
+            Color(0xFF542344),
+            Color(0xFF572830),
+            Color(0xFF263B5C)
+        )
         else -> listOf(
             Color(0xFFFCF6FF),
             Color(0xFFFFE794),
@@ -844,6 +863,18 @@ private fun PackPreviewTile(
             Color(0xFF310B1F),
             Color(0xFF2C2000),
             Color(0xFF0B3D20)
+        )
+        pack.name.equals("Plum Lilac", ignoreCase = true) -> listOf(
+            Color(0xFFDDA8FF),
+            Color(0xFF2C2000),
+            Color(0xFF7CE2A6),
+            Color(0xFFC4DCFF)
+        )
+        pack.name.equals("Aubergine Dusk", ignoreCase = true) -> listOf(
+            Color(0xFF7CE2A6),
+            Color(0xFFFFD6E7),
+            Color(0xFFFFDAD6),
+            Color(0xFFC4DCFF)
         )
         else -> listOf(
             Color(0xFF210538),
