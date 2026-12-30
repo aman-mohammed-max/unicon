@@ -65,6 +65,7 @@ import com.amanm.unicon.ui.components.SelectionControl
 import com.amanm.unicon.ui.components.UniconField
 import com.amanm.unicon.ui.components.UniconSwitch
 import com.amanm.unicon.ui.components.UnsavedChangesDialog
+import com.amanm.unicon.ui.theme.ScallopedShape
 import com.amanm.unicon.ui.theme.UniconText
 
 /**
@@ -120,9 +121,9 @@ fun SkillLibraryScreen(
                         ) {
                             SampleGlyphTile(
                                 size = 72.dp,
-                                shape = RoundedCornerShape(22.dp),
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                shape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
                                 icon = Icons.Rounded.GridView,
                                 iconSize = 34.dp
                             )
