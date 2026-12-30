@@ -757,6 +757,7 @@ fun BackupAndOpenSourceScreen(
                     icon = Icons.Rounded.Code,
                     title = stringResource(R.string.backup_github_title),
                     subtitle = stringResource(R.string.backup_github_subtitle),
+                    iconTint = MaterialTheme.colorScheme.primary,
                     showChevron = true,
                     onClick = { openUrl(UNICON_GITHUB_URL) }
                 )
@@ -766,6 +767,7 @@ fun BackupAndOpenSourceScreen(
                     icon = Icons.Rounded.Info,
                     title = stringResource(R.string.backup_version_title, BuildConfig.VERSION_NAME),
                     subtitle = stringResource(R.string.backup_version_subtitle),
+                    iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
                     showChevron = false,
                     onClick = null
                 )
@@ -831,7 +833,9 @@ private fun BackupStackRow(
                 )
                 Text(
                     text = subtitle,
-                    style = UniconText.body12,
+                    style = UniconText.body12.copy(
+                        lineHeight = if (index == 0) 15.sp else 14.sp
+                    ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -852,6 +856,7 @@ private fun OpenSourceRow(
     index: Int,
     count: Int,
     icon: ImageVector,
+    iconTint: Color,
     title: String,
     subtitle: String,
     showChevron: Boolean,
@@ -876,7 +881,7 @@ private fun OpenSourceRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
+                tint = iconTint,
                 modifier = Modifier.size(20.dp)
             )
             Column(
