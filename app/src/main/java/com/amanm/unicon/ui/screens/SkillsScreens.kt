@@ -553,6 +553,7 @@ fun EditSkillScreen(
                             if (isDefault) R.string.skills_state_on else R.string.skills_state_off
                         ),
                         leadingIcon = Icons.Rounded.AutoAwesome,
+                        leadingTint = MaterialTheme.colorScheme.primary,
                         onClick = { isDefault = !isDefault },
                         trailing = {
                             UniconSwitch(
