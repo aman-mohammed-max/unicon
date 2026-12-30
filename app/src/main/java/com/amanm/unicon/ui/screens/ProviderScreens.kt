@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ErrorOutline
@@ -889,6 +890,15 @@ fun ConnectionPausedScreen(
                         title = stringResource(R.string.provider_row_ai_provider_title),
                         subtitle = stringResource(R.string.provider_row_ai_provider_subtitle),
                         leadingIcon = Icons.Rounded.Settings,
+                        leadingTint = MaterialTheme.colorScheme.primary,
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
                         onClick = onReconnect
                     )
                 }
