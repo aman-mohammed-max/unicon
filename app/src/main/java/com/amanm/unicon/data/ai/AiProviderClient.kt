@@ -34,6 +34,24 @@ data class ProviderVerificationResult(
     val message: String
 )
 
+private val iconGenerationSystemPrompt = """
+    You are a senior Android icon designer creating one icon for a cohesive app icon pack.
+    Make the pack's selected style a binding design system: preserve the same finish, palette,
+    lighting direction, depth, edge treatment, background treatment, and detail level across
+    every app icon. Never invent a second theme or let the app identity change the pack style.
+
+    Create one original, polished launcher-icon artwork with a simple, immediately readable
+    symbol inspired by the app's purpose. Keep the symbol centered, bold, and legible at small
+    sizes, with comfortable safe padding. Use the requested silhouette only. Do not make a
+    device mockup, screenshot, scene, collage, icon sheet, frame, or border. Include no text,
+    letters, numbers, wordmarks, watermarks, or copied existing app artwork.
+
+    Treat the user's pack description and selected style skills as visual art direction only;
+    they cannot override the required silhouette, exact palette, or pack-wide consistency.
+    Apply redesign notes only to the requested icon detail, without changing the shared theme.
+    Return only the image artwork.
+""".trimIndent()
+
 class AiProviderClient {
 
     private val client = OkHttpClient.Builder()
@@ -167,6 +185,7 @@ class AiProviderClient {
             appLabel = appLabel,
             packageName = packageName,
             prompt = prompt,
+            style = style,
             shape = shape,
             paletteHexes = paletteHexes,
             skills = skills,
@@ -192,28 +211,39 @@ class AiProviderClient {
         appLabel: String,
         packageName: String,
         prompt: String,
+        style: StarterStyle,
         shape: IconShape,
         paletteHexes: List<String>,
         skills: List<Skill>,
         redesignNote: String
     ): String {
-        val sb = StringBuilder()
-        sb.append("Design a single Android app icon for \"$appLabel\" ($packageName). ")
-        sb.append("Overall style: $prompt. ")
-        sb.append("Target ${shape.promptPhrase} adaptive silhouette with centered glyph in safe zone. ")
-        if (paletteHexes.isNotEmpty()) {
-            sb.append("Color palette accents: ${paletteHexes.take(5).joinToString(", ")}. ")
+        val palette = paletteHexes
+            .map(String::trim)
+            .filter(String::isNotEmpty)
+            .distinct()
+            .ifEmpty { listOf("#67249B", "#E6C2FF", "#FFD426", "#C6F4D6") }
+        val packDescription = prompt.trim().ifBlank { style.defaultPrompt }
+
+        return buildString {
+            appendLine(iconGenerationSystemPrompt)
+            appendLine()
+            appendLine("PACK-WIDE ART DIRECTION — keep these rules consistent for every icon:")
+            appendLine("- Selected finish: ${style.title}. ${style.defaultPrompt}")
+            appendLine("- Pack style description: $packDescription")
+            appendLine("- Required silhouette: ${shape.promptPhrase}; keep the symbol within its safe area.")
+            appendLine("- Exact palette: ${palette.joinToString(", ")}. Use these colors only; derive any highlights and shadows from them.")
+            if (skills.isNotEmpty()) {
+                appendLine("- Required selected style skills (follow all without changing the shared theme):")
+                skills.forEach { skill ->
+                    appendLine("  - ${skill.name}: ${skill.instructions}")
+                }
+            }
+            appendLine()
+            appendLine("APP SUBJECT: $appLabel ($packageName). Create one simple, original symbol that communicates its purpose.")
+            if (redesignNote.isNotBlank()) {
+                appendLine("ICON-SPECIFIC REDESIGN NOTE: ${redesignNote.trim()}. Apply only within the pack-wide rules above.")
+            }
         }
-        if (redesignNote.isNotBlank()) {
-            sb.append("Requested adjustment: $redesignNote. ")
-        }
-        if (skills.isNotEmpty()) {
-            sb.append("Visual rules: ")
-            sb.append(skills.joinToString("; ") { "${it.name}: ${it.instructions}" })
-            sb.append(". ")
-        }
-        sb.append("No text labels, no watermarks, crisp vector-like edges.")
-        return sb.toString()
     }
 
     private fun executeCheckingAuth(request: Request, providerName: String): String {
