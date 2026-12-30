@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
@@ -56,7 +57,6 @@ import androidx.compose.ui.unit.dp
 import com.amanm.unicon.R
 import com.amanm.unicon.data.model.AiProviderKind
 import com.amanm.unicon.ui.UniconUiState
-import com.amanm.unicon.ui.components.AppTopBar
 import com.amanm.unicon.ui.components.DetailTopBar
 import com.amanm.unicon.ui.components.GroupedSettingRow
 import com.amanm.unicon.ui.components.GroupedSettings
@@ -64,10 +64,10 @@ import com.amanm.unicon.ui.components.PrimaryActionButton
 import com.amanm.unicon.ui.components.ScallopedEmblem
 import com.amanm.unicon.ui.components.SecondaryTextAction
 import com.amanm.unicon.ui.components.SelectionControl
-import com.amanm.unicon.ui.components.TopBarChip
 import com.amanm.unicon.ui.components.UniconChevron
 import com.amanm.unicon.ui.components.UniconField
 import com.amanm.unicon.ui.theme.UniconText
+import com.amanm.unicon.ui.theme.uniconStyle
 
 private class ApiKeyVisualTransformation : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
@@ -119,17 +119,7 @@ fun AiConnectionScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            AppTopBar(
-                title = stringResource(R.string.provider_ai_connection_title),
-                onBack = onBack,
-                trailing = {
-                    TopBarChip(
-                        text = stringResource(R.string.provider_badge_open_source),
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-                    )
-                }
-            )
+            DetailTopBar(title = "", onBack = onBack)
         }
     ) { innerPadding ->
         Column(
@@ -275,7 +265,12 @@ private fun ProviderPreferenceChip(
         )
         Text(
             text = text,
-            style = UniconText.body15Medium,
+            style = uniconStyle(
+                size = 14f,
+                weight = FontWeight.Medium,
+                lineHeightPercent = 1.2f,
+                display = false
+            ),
             color = contentColor
         )
     }

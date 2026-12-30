@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- 03 AI Connection -->
-    <string name="provider_ai_connection_title">AI Connection</string>
-    <string name="provider_badge_open_source">Open Source</string>
     <string name="provider_headline_ai">AI providers</string>
     <string name="provider_default_chatgpt">ChatGPT</string>
     <string name="provider_status_connected_active">Connected · Active provider</string>
