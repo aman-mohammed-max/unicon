@@ -107,7 +107,8 @@ private val WelcomeHeroStar = Color(0xFFDDA8FF)
 private val WelcomeOnStar = Color(0xFF220538)
 private val WelcomeOnSurface = Color(0xFFF6EAFF)
 private val WelcomeOnSurfaceVariant = Color(0xFFCEB3E0)
-private val WelcomeTitleChipBg = Color(0xFF4E2F66)
+private val WelcomeTitleChipBg = Color(0xFF37194E)
+private val WelcomeTitleChipText = Color(0xFFDDA8FF)
 private val WelcomeKeyCircleBg = Color(0xFF37194E)
 
 private val WelcomeTitleStyle = uniconStyle(
@@ -337,7 +338,7 @@ private fun WelcomeThumbZone(
                     Text(
                         text = openSource,
                         style = WelcomeChipTextStyle,
-                        color = WelcomeOnSurfaceVariant
+                        color = WelcomeTitleChipText
                     )
                 }
             }
