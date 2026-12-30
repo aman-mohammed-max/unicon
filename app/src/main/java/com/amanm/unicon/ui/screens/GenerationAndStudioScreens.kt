@@ -47,6 +47,7 @@ import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
@@ -810,6 +811,15 @@ fun GenerationPausedScreen(
                         title = stringResource(R.string.paused_unfinished, missingCount),
                         subtitle = missingSubtitle,
                         leadingIcon = Icons.Rounded.Refresh,
+                        leadingTint = MaterialTheme.colorScheme.primary,
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
                         onClick = onRetryMissing
                     )
                 }
