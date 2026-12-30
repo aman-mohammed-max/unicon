@@ -1021,7 +1021,7 @@ fun DescribePackScreen(
     onApplyPreset: (String, String, List<String>) -> Unit,
     onOpenGuidedPrompt: () -> Unit,
     onOpenPackSkills: () -> Unit,
-    onPreviewOrChooseApps: () -> Unit,
+    onChooseApps: () -> Unit,
     onUnsavedChanges: ((save: (() -> Unit)?, discard: () -> Unit) -> Unit)? = null
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -1043,8 +1043,6 @@ fun DescribePackScreen(
     }
     val presetName = stringResource(R.string.describe_pack_preset_name)
     val presetPrompt = stringResource(R.string.describe_pack_preset_prompt)
-    val appCount = state.draft.selectedPackages.size.takeIf { it > 0 }
-        ?: state.installedApps.size
     val providerName = state.activeProvider?.let { providerKindName(it.kind) }
         ?: stringResource(R.string.describe_pack_provider_chatgpt)
     val success = LocalUniconColors.current
@@ -1133,9 +1131,9 @@ fun DescribePackScreen(
                 )
             }
 
-            GenerateAllButton(
-                text = stringResource(R.string.describe_pack_generate_all, appCount),
-                onClick = onPreviewOrChooseApps
+            ChooseAppsButton(
+                text = stringResource(R.string.describe_pack_choose_apps),
+                onClick = onChooseApps
             )
         }
     }
@@ -1585,7 +1583,7 @@ private fun OutlinedActionPill(
 }
 
 @Composable
-private fun GenerateAllButton(
+private fun ChooseAppsButton(
     text: String,
     onClick: () -> Unit
 ) {

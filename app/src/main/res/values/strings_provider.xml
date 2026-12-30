@@ -29,7 +29,7 @@
     <string name="provider_choose_title">Choose provider</string>
     <string name="provider_choose_headline">Connect an AI</string>
     <string name="provider_choose_subtitle">Choose the service that will generate your icons.</string>
-    <string name="provider_chatgpt_subtitle">Connected account</string>
+    <string name="provider_chatgpt_subtitle">Current provider</string>
     <string name="provider_action_continue">Continue</string>
     <string name="provider_action_cancel">Cancel</string>
 
@@ -37,9 +37,9 @@
     <string name="provider_setup_title">Provider setup</string>
     <string name="provider_setup_headline">Connect %1$s</string>
     <string name="provider_field_api_key">API key</string>
-    <string name="provider_field_api_key_placeholder">Enter API key</string>
+    <string name="provider_field_api_key_placeholder">•••• •••• •••• 4832</string>
     <string name="provider_field_image_model">Image model</string>
-    <string name="provider_field_image_model_placeholder">Choose an image-capable model</string>
+    <string name="provider_field_image_model_placeholder">gpt-image-1</string>
     <string name="provider_field_endpoint">Endpoint URL</string>
     <string name="provider_field_endpoint_placeholder">https://api.example.com/v1</string>
     <string name="provider_field_text_model">Prompt assist model</string>

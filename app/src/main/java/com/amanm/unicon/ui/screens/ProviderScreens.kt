@@ -3,6 +3,7 @@ package com.amanm.unicon.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
@@ -48,7 +48,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.amanm.unicon.R
 import com.amanm.unicon.data.model.AiProviderKind
@@ -65,6 +68,39 @@ import com.amanm.unicon.ui.components.TopBarChip
 import com.amanm.unicon.ui.components.UniconChevron
 import com.amanm.unicon.ui.components.UniconField
 import com.amanm.unicon.ui.theme.UniconText
+
+private class ApiKeyVisualTransformation : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val secret = text.text
+        val suffixLength = minOf(4, secret.length)
+        val hiddenLength = secret.length - suffixLength
+        val prefix = "•••• •••• •••• "
+        val display = prefix + secret.takeLast(suffixLength)
+
+        return TransformedText(
+            text = AnnotatedString(display),
+            offsetMapping = object : OffsetMapping {
+                override fun originalToTransformed(offset: Int): Int {
+                    val safeOffset = offset.coerceIn(0, secret.length)
+                    return when {
+                        safeOffset == 0 -> 0
+                        safeOffset <= hiddenLength -> prefix.length
+                        else -> (prefix.length + safeOffset - hiddenLength).coerceAtMost(display.length)
+                    }
+                }
+
+                override fun transformedToOriginal(offset: Int): Int {
+                    val safeOffset = offset.coerceIn(0, display.length)
+                    return when {
+                        safeOffset == 0 -> 0
+                        safeOffset <= prefix.length -> hiddenLength
+                        else -> (hiddenLength + safeOffset - prefix.length).coerceIn(0, secret.length)
+                    }
+                }
+            }
+        )
+    }
+}
 
 /**
  * Screen 03 — AI Connection
@@ -260,7 +296,7 @@ fun ChooseProviderScreen(
         AiProviderKind.ANTHROPIC,
         AiProviderKind.CUSTOM
     )
-    var selected by remember { mutableStateOf(AiProviderKind.CHATGPT) }
+    var selected by remember { mutableStateOf(AiProviderKind.OPENAI) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -301,7 +337,28 @@ fun ChooseProviderScreen(
                         GroupedSettingRow(
                             title = providerKindName(kind),
                             subtitle = providerOptionSubtitle(kind),
-                            leadingIcon = providerOptionIcon(kind),
+                            leadingIcon = if (kind == AiProviderKind.CUSTOM) {
+                                null
+                            } else {
+                                providerOptionIcon(kind)
+                            },
+                            leadingContent = if (kind == AiProviderKind.CUSTOM) {
+                                {
+                                    Box(
+                                        modifier = Modifier.size(48.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Settings,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(24.dp)
+                                        )
+                                    }
+                                }
+                            } else {
+                                null
+                            },
                             onClick = { selected = kind },
                             trailing = {
                                 if (isSelected) {
@@ -346,7 +403,7 @@ private fun providerOptionIcon(kind: AiProviderKind): ImageVector = when (kind) 
     AiProviderKind.OPENAI -> Icons.Rounded.AutoAwesome
     AiProviderKind.GEMINI -> Icons.Rounded.Category
     AiProviderKind.ANTHROPIC -> Icons.Rounded.Edit
-    AiProviderKind.CUSTOM -> Icons.Rounded.Link
+    AiProviderKind.CUSTOM -> Icons.Rounded.Settings
 }
 
 /**
@@ -408,7 +465,8 @@ fun ProviderSetupScreen(
                         )
                     },
                     placeholder = stringResource(R.string.provider_field_api_key_placeholder),
-                    visualTransformation = PasswordVisualTransformation()
+                    placeholderColor = MaterialTheme.colorScheme.onSurface,
+                    visualTransformation = ApiKeyVisualTransformation()
                 )
 
                 if (kind == AiProviderKind.CUSTOM) {
@@ -439,7 +497,8 @@ fun ProviderSetupScreen(
                                 it
                             )
                         },
-                        placeholder = stringResource(R.string.provider_field_image_model_placeholder)
+                        placeholder = stringResource(R.string.provider_field_image_model_placeholder),
+                        placeholderColor = MaterialTheme.colorScheme.onSurface
                     )
                 } else {
                     UniconField(

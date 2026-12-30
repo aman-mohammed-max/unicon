@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -58,12 +59,10 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PhotoLibrary
-import androidx.compose.material.icons.rounded.Podcasts
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material.icons.rounded.Undo
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
@@ -96,6 +95,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -114,6 +114,7 @@ import com.amanm.unicon.ui.components.IconBitmapTile
 import com.amanm.unicon.ui.components.OutlinedPillButton
 import com.amanm.unicon.ui.components.PrimaryActionButton
 import com.amanm.unicon.ui.components.ScallopedEmblem
+import com.amanm.unicon.ui.components.SelectionControl
 import com.amanm.unicon.ui.components.SecondaryTextAction
 import com.amanm.unicon.ui.components.TopBarChip
 import com.amanm.unicon.ui.components.UniconField
@@ -223,7 +224,8 @@ private fun BoldPillButton(
     enabled: Boolean = true,
     icon: ImageVector? = null,
     iconSize: Dp = 20.dp,
-    iconGap: Dp = 10.dp
+    iconGap: Dp = 10.dp,
+    textStyle: TextStyle = UniconText.title15
 ) {
     val bg = if (enabled) containerColor else containerColor.copy(alpha = 0.38f)
     val fg = if (enabled) contentColor else contentColor.copy(alpha = 0.6f)
@@ -246,7 +248,7 @@ private fun BoldPillButton(
             )
             Spacer(Modifier.width(iconGap))
         }
-        Text(text = text, style = UniconText.title15, color = fg)
+        Text(text = text, style = textStyle, color = fg)
     }
 }
 
@@ -323,6 +325,54 @@ private fun FilterPill(
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
             maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun InstalledAppsFilterPill(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val containerColor = if (selected) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Row(
+        modifier = Modifier
+            .height(40.dp)
+            .clip(CircleShape)
+            .background(containerColor)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        if (selected) {
+            Icon(
+                imageVector = Icons.Rounded.Check,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        Text(
+            text = label,
+            style = uniconStyle(
+                size = 14f,
+                weight = FontWeight.Medium,
+                lineHeightPercent = 1.2f,
+                display = false
+            ),
+            color = contentColor
         )
     }
 }
@@ -1934,12 +1984,13 @@ fun BatchStyleScreen(
 private fun appGlyph(app: InstalledAppInfo): ImageVector {
     val pkg = app.packageName.lowercase()
     return when {
-        pkg.contains("notion") -> Icons.Rounded.Description
-        pkg.contains("discord") -> Icons.Rounded.Podcasts
-        pkg.contains("amazon") || pkg.contains("shop") -> Icons.Rounded.ShoppingBag
+        pkg.contains("notion") -> Icons.Rounded.Edit
+        pkg.contains("discord") -> Icons.Rounded.ChatBubble
+        pkg.contains("amazon") || pkg.contains("shop") -> Icons.Rounded.Category
         pkg.contains("spotify") -> Icons.Rounded.MusicNote
-        pkg.contains("whatsapp") || pkg.contains("messag") || pkg.contains("telegram") ||
-            pkg.contains("instagram") || pkg.contains("discord") -> Icons.Rounded.ChatBubble
+        pkg.contains("whatsapp") -> Icons.Rounded.Call
+        pkg.contains("messag") || pkg.contains("telegram") || pkg.contains("instagram") ->
+            Icons.Rounded.ChatBubble
         pkg.contains("camera") -> Icons.Rounded.PhotoCamera
         pkg.contains("dialer") || pkg.contains("phone") -> Icons.Rounded.Call
         pkg.contains("maps") -> Icons.Rounded.Map
@@ -1963,98 +2014,51 @@ private fun InstalledAppRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(72.dp)
+            .height(74.dp)
             .clip(RoundedCornerShape(6.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .then(if (!app.isThemed) Modifier.clickable(onClick = onToggle) else Modifier)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = appGlyph(app),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(22.dp)
-            )
-        }
+        Icon(
+            imageVector = appGlyph(app),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(24.dp)
+        )
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
                 text = app.label,
-                style = uniconStyle(18f, FontWeight.Bold, 1.1f),
+                style = UniconText.title17,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = app.packageName,
-                style = uniconStyle(12f, FontWeight.Normal, 1.2f, display = false),
+                text = stringResource(
+                    if (app.isThemed) R.string.apps_status_already_in_pack
+                    else R.string.apps_status_unthemed
+                ),
+                style = UniconText.body15,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
         if (app.isThemed) {
-            Box(
-                modifier = Modifier
-                    .height(23.dp)
-                    .clip(CircleShape)
-                    .background(LocalUniconColors.current.successContainer)
-                    .padding(horizontal = 10.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = stringResource(R.string.apps_themed_pill),
-                    style = uniconStyle(12f, FontWeight.Bold, 1.25f),
-                    color = LocalUniconColors.current.onSuccessContainer
-                )
-            }
+            Icon(
+                imageVector = Icons.Rounded.Check,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp)
+            )
         } else {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .clickable(onClick = onToggle),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(18.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(
-                            if (checked) MaterialTheme.colorScheme.primary else Color.Transparent
-                        )
-                        .border(
-                            width = 2.dp,
-                            color = if (checked) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            shape = RoundedCornerShape(2.dp)
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (checked) {
-                        Icon(
-                            imageVector = Icons.Rounded.Check,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(14.dp)
-                        )
-                    }
-                }
-            }
+            SelectionControl(selected = checked)
         }
     }
 }
@@ -2071,7 +2075,7 @@ fun InstalledAppsScreen(
     onGenerateSelected: () -> Unit,
     onRefresh: () -> Unit = {}
 ) {
-    var filterTab by remember { mutableStateOf("Unthemed") }
+    var filterTab by remember { mutableStateOf("All") }
     val unthemedCount = state.installedApps.count { !it.isThemed }
     val themedCount = state.installedApps.count { it.isThemed }
     val allCount = state.installedApps.size
@@ -2089,8 +2093,8 @@ fun InstalledAppsScreen(
         matchesTab && matchesQuery
     }
     val filterChips = listOf(
-        "Unthemed" to stringResource(R.string.apps_filter_unthemed, unthemedCount),
         "All" to stringResource(R.string.apps_filter_all, allCount),
+        "Unthemed" to stringResource(R.string.apps_filter_unthemed, unthemedCount),
         "Themed" to stringResource(R.string.apps_filter_themed, themedCount)
     )
 
@@ -2118,90 +2122,36 @@ fun InstalledAppsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Search,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Box(
-                            modifier = Modifier.weight(1f),
-                            contentAlignment = Alignment.CenterStart
-                        ) {
-                            if (state.appsSearchQuery.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.apps_search_placeholder),
-                                    style = UniconText.body16,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            BasicTextField(
-                                value = state.appsSearchQuery,
-                                onValueChange = onSearchChange,
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                                textStyle = UniconText.body16.copy(
-                                    color = MaterialTheme.colorScheme.onSurface
-                                ),
-                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary)
-                            )
-                        }
-                        if (state.appsSearchQuery.isNotEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .clip(CircleShape)
-                                    .clickable { onSearchChange("") },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Close,
-                                    contentDescription = stringResource(R.string.apps_clear_search),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                    }
-                }
+                UniconField(
+                    label = stringResource(R.string.apps_search_label),
+                    value = state.appsSearchQuery,
+                    onValueChange = onSearchChange,
+                    placeholder = stringResource(R.string.apps_search_placeholder),
+                    placeholderColor = MaterialTheme.colorScheme.onSurface,
+                    minHeight = 77.dp
+                )
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     filterChips.forEach { (key, label) ->
-                        FilterPill(
+                        InstalledAppsFilterPill(
                             label = label,
                             selected = filterTab == key,
-                            onClick = { filterTab = key },
-                            height = 29.dp
+                            onClick = { filterTab = key }
                         )
                     }
                 }
@@ -2244,11 +2194,12 @@ fun InstalledAppsScreen(
                 text = stringResource(R.string.apps_generate_selected, selectedCount),
                 onClick = onGenerateSelected,
                 modifier = Modifier.fillMaxWidth(),
-                height = 58.dp,
+                height = 56.dp,
                 enabled = selectedCount > 0,
                 icon = Icons.Rounded.AutoAwesome,
-                iconSize = 20.dp,
-                iconGap = 8.dp
+                iconSize = 22.dp,
+                iconGap = 10.dp,
+                textStyle = UniconText.body16Medium
             )
         }
     }

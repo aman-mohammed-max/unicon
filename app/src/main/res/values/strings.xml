@@ -6,9 +6,9 @@
     <string name="cd_ai_connection">AI connection</string>
     <string name="cd_settings">Settings</string>
     <string name="cd_navigate_back">Navigate back</string>
-    <string name="unsaved_title">Save your draft?</string>
-    <string name="unsaved_body">Keep your prompt and skill choices for later.</string>
-    <string name="action_save_draft">Save draft</string>
+    <string name="unsaved_title">Save changes?</string>
+    <string name="unsaved_body">Keep your edits so you can pick up here later.</string>
+    <string name="action_save_draft">Save changes</string>
     <string name="action_keep_editing">Keep editing</string>
     <string name="action_discard_changes">Discard changes</string>
 </resources>

@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.amanm.unicon.R
 import com.amanm.unicon.data.model.IconShape
 import com.amanm.unicon.data.model.StarterStyle
@@ -348,6 +349,7 @@ fun GroupedSettingRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     leadingIcon: ImageVector? = null,
+    leadingContent: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
@@ -366,7 +368,9 @@ fun GroupedSettingRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        if (leadingIcon != null) {
+        if (leadingContent != null) {
+            leadingContent()
+        } else if (leadingIcon != null) {
             Icon(
                 imageVector = leadingIcon,
                 contentDescription = null,
@@ -375,7 +379,7 @@ fun GroupedSettingRow(
             )
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(text = title, style = UniconText.title16, color = contentColor)
+            Text(text = title, style = UniconText.title17, color = contentColor)
             if (!subtitle.isNullOrEmpty()) {
                 Text(text = subtitle, style = UniconText.body15, color = subtitleColor)
             }
@@ -465,6 +469,7 @@ fun UniconField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     placeholder: String? = null,
+    placeholderColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     supportingText: String? = null,
     supportingColor: Color = MaterialTheme.colorScheme.error
 ) {
@@ -479,7 +484,7 @@ fun UniconField(
     ) {
         Text(
             text = label,
-            style = UniconText.body12,
+            style = UniconText.body12.copy(lineHeight = 17.sp),
             color = MaterialTheme.colorScheme.primary
         )
         if (onValueChange != null) {
@@ -488,7 +493,7 @@ fun UniconField(
                     Text(
                         text = placeholder,
                         style = UniconText.body16,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = placeholderColor
                     )
                 }
                 BasicTextField(
@@ -508,7 +513,7 @@ fun UniconField(
                 text = if (value.isEmpty() && placeholder != null) placeholder else value,
                 style = UniconText.body16,
                 color = if (value.isEmpty() && placeholder != null) {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                    placeholderColor
                 } else {
                     MaterialTheme.colorScheme.onSurface
                 }

@@ -14,7 +14,7 @@
     <string name="describe_pack_icon_shape">Icon Shape</string>
     <string name="describe_pack_guided_prompt">Guided prompt</string>
     <string name="describe_pack_skills_count">Skills · %1$d</string>
-    <string name="describe_pack_generate_all">Generate All %1$d App Icons</string>
+    <string name="describe_pack_choose_apps">Choose apps</string>
     <string name="describe_pack_preset_name">Pastel Lilac</string>
     <string name="describe_pack_preset_prompt">Minimal circular icons with bold rounded two-tone glyphs, soft sage &amp; lavender pastel surfaces.</string>
 

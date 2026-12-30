@@ -68,7 +68,6 @@ import com.amanm.unicon.ui.screens.SettingsScreen
 import com.amanm.unicon.ui.screens.SkillDetailsScreen
 import com.amanm.unicon.ui.screens.SkillLibraryScreen
 import com.amanm.unicon.ui.screens.UnsavedChangesScreen
-import com.amanm.unicon.ui.screens.providerKindName
 import com.amanm.unicon.ui.screens.WelcomeScreen
 import com.amanm.unicon.ui.theme.UniconTheme
 
@@ -175,17 +174,11 @@ fun UniconApp(
                 ) {
                     // 01 Welcome
                     composable(Routes.WELCOME) {
-                        val connectedProvider = state.activeProvider?.takeIf { it.isConnected }
                         WelcomeScreen(
                             onGetStarted = {
                                 navController.navigate(viewModel.libraryEntryRoute())
                             },
-                            onConnectAiKey = { viewModel.openAiConnection(ProviderOrigin.WELCOME) },
-                            activeProviderName = if (connectedProvider != null) {
-                                providerKindName(connectedProvider.kind)
-                            } else {
-                                null
-                            }
+                            onConnectAiKey = { viewModel.openAiConnection(ProviderOrigin.WELCOME) }
                         )
                     }
 
@@ -357,7 +350,7 @@ fun UniconApp(
                             onApplyPreset = viewModel::applyPresetToDraft,
                             onOpenGuidedPrompt = { navController.navigate(Routes.ICON_DIRECTION) },
                             onOpenPackSkills = { viewModel.openPackSkills(SkillsOrigin.DESCRIBE) },
-                            onPreviewOrChooseApps = { viewModel.requestSamplePreview(ProviderOrigin.DESCRIBE) },
+                            onChooseApps = { viewModel.openInstalledAppsPicker(forPackId = null) },
                             onUnsavedChanges = { save, discard ->
                                 pendingUnsaved = PendingUnsaved(
                                     onSave = save,

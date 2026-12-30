@@ -98,11 +98,19 @@ private val WelcomeHeroStar = Color(0xFFDDA8FF)
 private val WelcomeOnStar = Color(0xFF220538)
 private val WelcomeOnSurface = Color(0xFFF6EAFF)
 private val WelcomeOnSurfaceVariant = Color(0xFFCEB3E0)
-private val WelcomeChipBg = Color(0xFF12452B)
-private val WelcomeChipContent = Color(0xFF7CE2A6)
 private val WelcomeTitleChipBg = Color(0xFF4E2F66)
 private val WelcomeKeyCircleBg = Color(0xFF37194E)
 
+private val WelcomeTitleStyle = uniconStyle(
+    size = 44f,
+    weight = FontWeight.Bold,
+    lineHeightPercent = 46f / 44f
+)
+private val WelcomeActionStyle = uniconStyle(
+    size = 17f,
+    weight = FontWeight.Bold,
+    lineHeightPercent = 1.25f
+)
 private val WelcomeBodyStyle = UniconText.body16.copy(lineHeight = 23.sp)
 private val WelcomeChipTextStyle = uniconStyle(
     size = 12f,
@@ -117,12 +125,8 @@ private val WelcomeChipTextStyle = uniconStyle(
 @Composable
 fun WelcomeScreen(
     onGetStarted: () -> Unit,
-    onConnectAiKey: () -> Unit,
-    activeProviderName: String? = null
+    onConnectAiKey: () -> Unit
 ) {
-    val providerLabel = activeProviderName?.takeIf { it.isNotBlank() }
-        ?: stringResource(R.string.welcome_default_provider)
-    val readyLabel = stringResource(R.string.welcome_provider_ready, providerLabel)
     val description = stringResource(R.string.welcome_description)
 
     Column(
@@ -133,7 +137,6 @@ fun WelcomeScreen(
             .navigationBarsPadding()
     ) {
         WelcomeHero(
-            readyLabel = readyLabel,
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(476f)
@@ -151,7 +154,6 @@ fun WelcomeScreen(
 
 @Composable
 private fun WelcomeHero(
-    readyLabel: String,
     modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(
@@ -257,28 +259,6 @@ private fun WelcomeHero(
             size = w * (76f / 412f)
         )
 
-        // ChatGPT / provider Ready status chip
-        Row(
-            modifier = Modifier
-                .offset(x = w * (24f / 412f), y = h * (14f / 476f))
-                .clip(CircleShape)
-                .background(WelcomeChipBg)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(WelcomeChipContent)
-            )
-            Text(
-                text = readyLabel,
-                style = WelcomeChipTextStyle,
-                color = WelcomeChipContent
-            )
-        }
     }
 }
 
@@ -302,7 +282,7 @@ private fun WelcomeHeroTile(
             imageVector = icon,
             contentDescription = null,
             tint = tint,
-            modifier = Modifier.size(size * (34f / 74f))
+            modifier = Modifier.size(34.dp)
         )
     }
 }
@@ -335,7 +315,7 @@ private fun WelcomeThumbZone(
             ) {
                 Text(
                     text = title,
-                    style = UniconText.display42,
+                    style = WelcomeTitleStyle,
                     color = WelcomeOnSurface
                 )
                 Box(
@@ -390,7 +370,7 @@ private fun WelcomeThumbZone(
                 height = 64.dp,
                 containerColor = WelcomeHeroStar,
                 contentColor = WelcomeOnStar,
-                textStyle = UniconText.title15
+                textStyle = WelcomeActionStyle
             )
         }
     }

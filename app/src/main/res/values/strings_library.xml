@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- 01 Welcome -->
-    <string name="welcome_provider_ready">%1$s Ready</string>
-    <string name="welcome_default_provider">ChatGPT</string>
     <string name="welcome_title">Unicon</string>
     <string name="welcome_open_source">Open Source</string>
-    <string name="welcome_description">Describe any icon style, auto-color from your wallpaper, redesign any icon in one tap, and apply straight to your launcher.</string>
+    <string name="welcome_description">Design a set of app icons, refine each one, then export the images or apply them to a supported launcher.</string>
     <string name="welcome_open_packs">Open My Packs</string>
     <string name="cd_open_ai_connection">Open AI connection</string>
 

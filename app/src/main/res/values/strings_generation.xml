@@ -83,13 +83,14 @@
     <!-- Screen 09 — Installed Apps -->
     <string name="apps_title">Installed Apps</string>
     <string name="cd_refresh_apps">Refresh installed apps</string>
-    <string name="apps_search_placeholder">Search device apps (PackageManager)</string>
-    <string name="apps_clear_search">Clear search</string>
-    <string name="apps_filter_unthemed">Unthemed (%1$d)</string>
-    <string name="apps_filter_all">All Apps (%1$d)</string>
-    <string name="apps_filter_themed">Themed (%1$d)</string>
-    <string name="apps_themed_pill">Themed</string>
-    <string name="apps_generate_selected">Generate %1$d Selected Icons</string>
+    <string name="apps_search_label">Search apps</string>
+    <string name="apps_search_placeholder">Search installed apps</string>
+    <string name="apps_filter_unthemed">Unthemed %1$d</string>
+    <string name="apps_filter_all">All %1$d</string>
+    <string name="apps_filter_themed">Themed %1$d</string>
+    <string name="apps_status_unthemed">Unthemed</string>
+    <string name="apps_status_already_in_pack">Already in this pack</string>
+    <string name="apps_generate_selected">Generate %1$d selected icons</string>
     <string name="apps_empty">No installed apps match your filters</string>
 
     <!-- Screen 25 — Generation paused -->

@@ -94,6 +94,8 @@ private const val UNICON_GITHUB_URL = "https://github.com/aman-mohammed-max/unic
 
 private val PillLabelStyle = UniconText.body13.copy(fontWeight = FontWeight.Bold)
 private val SectionHeadingStyle = UniconText.body13.copy(fontWeight = FontWeight.Bold)
+private val SettingsTitle14Style = UniconText.title15.copy(fontSize = 14.sp, lineHeight = 18.sp)
+private val SettingsBody12Style = UniconText.body12.copy(lineHeight = 14.sp)
 
 @Composable
 private fun fallbackLaunchers(): List<LauncherOptionInfo> = listOf(
@@ -560,7 +562,7 @@ fun SettingsScreen(
                             )
                             Text(
                                 text = aiSubtitle,
-                                style = UniconText.body12,
+                                style = SettingsBody12Style,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -594,12 +596,12 @@ fun SettingsScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.settings_dynamic_title),
-                                style = UniconText.title15,
+                                style = SettingsTitle14Style,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.settings_dynamic_subtitle),
-                                style = UniconText.body12,
+                                style = SettingsBody12Style,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -639,12 +641,12 @@ fun SettingsScreen(
                     ) {
                         Text(
                             text = stringResource(R.string.settings_my_skills_title),
-                            style = UniconText.title17,
+                            style = UniconText.title16,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = stringResource(R.string.settings_my_skills_subtitle),
-                            style = UniconText.body15,
+                            style = UniconText.body13,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -680,7 +682,7 @@ fun SettingsScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.settings_output_size_title),
-                                style = UniconText.title15,
+                                style = SettingsTitle14Style,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
@@ -690,7 +692,7 @@ fun SettingsScreen(
                                     outputSize,
                                     densityLabel
                                 ),
-                                style = UniconText.body12,
+                                style = SettingsBody12Style,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -722,12 +724,12 @@ fun SettingsScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.settings_auto_watch_title),
-                                style = UniconText.title15,
+                                style = SettingsTitle14Style,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.settings_auto_watch_subtitle),
-                                style = UniconText.body12,
+                                style = SettingsBody12Style,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -760,12 +762,12 @@ fun SettingsScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.settings_cache_title),
-                                style = UniconText.title15,
+                                style = SettingsTitle14Style,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.settings_cache_subtitle, cacheLabel),
-                                style = UniconText.body12,
+                                style = SettingsBody12Style,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -822,7 +824,7 @@ fun SettingsScreen(
                         )
                         Text(
                             text = stringResource(R.string.settings_backup_subtitle),
-                            style = UniconText.body12,
+                            style = SettingsBody12Style,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
