@@ -1607,6 +1607,7 @@ fun ChooseVariationScreen(
     onGenerateMore: () -> Unit,
     onApplySelected: () -> Unit
 ) {
+    val scheme = MaterialTheme.colorScheme
     val pack = state.currentPack
     val icon = state.currentIcon
     val candidatePaths = state.redesignCandidatePaths
@@ -1662,11 +1663,12 @@ fun ChooseVariationScreen(
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                     contentAlignment = Alignment.Center
                 ) {
-                    Box(modifier = Modifier.rotate(-5f)) {
+                    Box(modifier = Modifier.rotate(5f)) {
                         IconSampleArtwork(
                             size = 178.dp,
                             shape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            containerColor = scheme.tertiaryContainer,
+                            contentColor = scheme.onTertiaryContainer,
                             fallbackIcon = Icons.Rounded.PhotoCamera,
                             iconSize = 84.dp,
                             imagePath = selectedPath,
@@ -1688,14 +1690,20 @@ fun ChooseVariationScreen(
                             else -> RoundedCornerShape(17.dp)
                         }
                         val slotColor = if (slot == 1) {
-                            MaterialTheme.colorScheme.tertiaryContainer
+                            scheme.tertiaryContainer
                         } else {
-                            MaterialTheme.colorScheme.primaryContainer
+                            scheme.primaryContainer
+                        }
+                        val slotContentColor = if (slot == 1) {
+                            scheme.onTertiaryContainer
+                        } else {
+                            scheme.onPrimaryContainer
                         }
                         IconSampleArtwork(
                             size = 68.dp,
                             shape = slotShape,
                             containerColor = slotColor,
+                            contentColor = slotContentColor,
                             fallbackIcon = Icons.Rounded.PhotoCamera,
                             iconSize = 32.dp,
                             imagePath = path,
