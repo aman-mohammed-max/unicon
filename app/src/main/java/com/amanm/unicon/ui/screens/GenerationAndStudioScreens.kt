@@ -35,6 +35,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -720,6 +721,7 @@ fun GenerationPausedScreen(
     onOpenReadyIcons: () -> Unit
 ) {
     val pack = state.currentPack
+    val scheme = MaterialTheme.colorScheme
     val readyCount = pack?.readyCount ?: 0
     val missingIcons = pack?.icons.orEmpty().filter { it.isMissing || it.imagePath.isBlank() }
     val missingCount = pack?.missingCount ?: missingIcons.size
@@ -781,23 +783,26 @@ fun GenerationPausedScreen(
                     IconSampleArtwork(
                         size = 98.dp,
                         shape = CircleShape,
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        containerColor = scheme.primaryContainer,
                         fallbackIcon = Icons.Rounded.Call,
-                        iconSize = 46.dp
+                        iconSize = 46.dp,
+                        contentColor = scheme.onPrimaryContainer
                     )
                     IconSampleArtwork(
                         size = 98.dp,
                         shape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        containerColor = scheme.tertiaryContainer,
                         fallbackIcon = Icons.Rounded.PhotoCamera,
-                        iconSize = 46.dp
+                        iconSize = 46.dp,
+                        contentColor = scheme.onTertiaryContainer
                     )
                     IconSampleArtwork(
                         size = 98.dp,
                         shape = RoundedCornerShape(24.dp),
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        fallbackIcon = Icons.Rounded.ChatBubble,
-                        iconSize = 46.dp
+                        containerColor = scheme.primaryContainer,
+                        fallbackIcon = Icons.AutoMirrored.Rounded.Chat,
+                        iconSize = 46.dp,
+                        contentColor = scheme.onPrimaryContainer
                     )
                 }
                 GroupedSettings {
