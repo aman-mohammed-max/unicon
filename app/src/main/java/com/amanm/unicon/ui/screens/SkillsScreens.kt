@@ -269,6 +269,7 @@ fun AddSkillScreen(
                     value = state.skillImportUrlInput,
                     onValueChange = onUrlChange,
                     placeholder = stringResource(R.string.skills_add_link_placeholder),
+                    placeholderColor = MaterialTheme.colorScheme.onSurface,
                     singleLine = true,
                     minHeight = 77.dp,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
