@@ -366,7 +366,7 @@ private fun WelcomeThumbZone(
                 Icon(
                     imageVector = Icons.Rounded.Key,
                     contentDescription = null,
-                    tint = WelcomeOnSurfaceVariant,
+                    tint = WelcomeHeroStar,
                     modifier = Modifier.size(26.dp)
                 )
             }
@@ -379,7 +379,7 @@ private fun WelcomeThumbZone(
                 icon = Icons.AutoMirrored.Rounded.ArrowForward,
                 height = 64.dp,
                 containerColor = WelcomeHeroStar,
-                contentColor = WelcomeOnStar,
+                contentColor = WelcomeBg,
                 textStyle = WelcomeActionStyle
             )
         }
