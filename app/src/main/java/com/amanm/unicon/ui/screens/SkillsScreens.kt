@@ -80,6 +80,7 @@ fun SkillLibraryScreen(
     onOpenSkill: (String) -> Unit,
     onToggleDefault: (String, Boolean) -> Unit
 ) {
+    val scheme = MaterialTheme.colorScheme
     val defaultCount = state.skills.count { it.isDefault }
     val toggleDefaultLabel = stringResource(R.string.skills_cd_toggle_default)
 
@@ -161,7 +162,16 @@ fun SkillLibraryScreen(
                                 title = skill.name,
                                 subtitle = skillRowSubtitle(skill),
                                 leadingIcon = iconForSkill(skill),
+                                leadingTint = scheme.primary,
                                 onClick = { onOpenSkill(skill.id) },
+                                trailing = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.ChevronRight,
+                                        contentDescription = null,
+                                        tint = scheme.primary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                },
                                 modifier = Modifier.semantics {
                                     customActions = listOf(
                                         CustomAccessibilityAction(toggleDefaultLabel) {
