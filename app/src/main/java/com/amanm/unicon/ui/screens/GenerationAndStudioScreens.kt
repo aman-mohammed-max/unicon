@@ -1739,7 +1739,11 @@ private fun WallpaperPreviewCard(
     label: String,
     modifier: Modifier = Modifier
 ) {
-    val cardColor = if (dark) DarkWallpaperColor else MaterialTheme.colorScheme.surfaceContainer
+    val cardColor = if (dark) {
+        if (isSystemInDarkTheme()) MaterialTheme.colorScheme.surface else DarkWallpaperColor
+    } else {
+        MaterialTheme.colorScheme.surfaceContainer
+    }
     val textColor = if (dark) DarkWallpaperContent else MaterialTheme.colorScheme.onSurface
     val glyphSize = (72f * glyphScale * 0.95f).coerceIn(20f, 52f).dp
     Surface(
