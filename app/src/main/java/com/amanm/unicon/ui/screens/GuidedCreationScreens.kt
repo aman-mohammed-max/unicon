@@ -106,54 +106,82 @@ private const val PROMPT_SLOT_TAG = "SLOT"
 
 private data class StyleArtworkSpec(
     val mainIcon: ImageVector,
-    val mainSilhouette: Color?,
+    val mainSilhouette: Color,
     val mainGlyph: Color,
     val secondarySilhouette: Color,
-    val secondaryGlyph: Color
+    val secondaryGlyph: Color,
+    val mainShape: Shape,
+    val secondaryShape: Shape,
+    val mainRotation: Float,
+    val secondaryRotation: Float
 )
 
 private fun styleArtworkSpec(style: StarterStyle): StyleArtworkSpec = when (style) {
     StarterStyle.SOFT_CLAY -> StyleArtworkSpec(
         mainIcon = Icons.Rounded.PhotoCamera,
         mainSilhouette = Color(0xFFE6C2FF),
-        mainGlyph = Color(0xFF67249B),
-        secondarySilhouette = Color(0xFFD59EFF),
-        secondaryGlyph = Color(0xFF67249B)
+        mainGlyph = Color(0xFF280D3C),
+        secondarySilhouette = Color(0xFFE6C2FF),
+        secondaryGlyph = Color(0xFF280D3C),
+        mainShape = CircleShape,
+        secondaryShape = CircleShape,
+        mainRotation = 8f,
+        secondaryRotation = -8f
     )
     StarterStyle.PAPER_CUT -> StyleArtworkSpec(
         mainIcon = Icons.Rounded.Layers,
-        mainSilhouette = Color(0xFFFFF3C4),
-        mainGlyph = Color(0xFF8A6900),
-        secondarySilhouette = Color(0xFFFFE794),
-        secondaryGlyph = Color(0xFF8A6900)
+        mainSilhouette = Color.White,
+        mainGlyph = Color(0xFF280D3C),
+        secondarySilhouette = Color.White,
+        secondaryGlyph = Color(0xFF280D3C),
+        mainShape = RoundedCornerShape(17.dp),
+        secondaryShape = CircleShape,
+        mainRotation = -12f,
+        secondaryRotation = 12f
     )
     StarterStyle.BLOOM -> StyleArtworkSpec(
         mainIcon = Icons.Rounded.LocalFlorist,
-        mainSilhouette = null,
-        mainGlyph = Color(0xFF146C3B),
-        secondarySilhouette = Color(0xFFC6F4D6),
-        secondaryGlyph = Color(0xFF146C3B)
+        mainSilhouette = Color(0xFF67249B),
+        mainGlyph = Color.White,
+        secondarySilhouette = Color(0xFF67249B),
+        secondaryGlyph = Color.White,
+        mainShape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
+        secondaryShape = CircleShape,
+        mainRotation = 8f,
+        secondaryRotation = -8f
     )
     StarterStyle.MONOCHROME -> StyleArtworkSpec(
         mainIcon = Icons.Rounded.Contrast,
-        mainSilhouette = Color(0xFF2E1442),
-        mainGlyph = Color(0xFFF6EAFF),
-        secondarySilhouette = Color(0xFF2E1442),
-        secondaryGlyph = Color(0xFFF6EAFF)
+        mainSilhouette = Color.White,
+        mainGlyph = Color(0xFF280D3C),
+        secondarySilhouette = Color.White,
+        secondaryGlyph = Color(0xFF280D3C),
+        mainShape = CircleShape,
+        secondaryShape = CircleShape,
+        mainRotation = 0f,
+        secondaryRotation = 0f
     )
     StarterStyle.GLASS -> StyleArtworkSpec(
         mainIcon = Icons.Rounded.WaterDrop,
-        mainSilhouette = Color(0xFFDDA8FF),
-        mainGlyph = Color(0xFF4E2F66),
+        mainSilhouette = Color(0xFFE6C2FF),
+        mainGlyph = Color(0xFF280D3C),
         secondarySilhouette = Color(0xFFE6C2FF),
-        secondaryGlyph = Color(0xFF4E2F66)
+        secondaryGlyph = Color(0xFF280D3C),
+        mainShape = RoundedCornerShape(17.dp),
+        secondaryShape = CircleShape,
+        mainRotation = 14f,
+        secondaryRotation = -14f
     )
     StarterStyle.PLAYFUL -> StyleArtworkSpec(
         mainIcon = Icons.Rounded.Category,
-        mainSilhouette = null,
-        mainGlyph = Color(0xFF67249B),
-        secondarySilhouette = Color(0xFFFFD426),
-        secondaryGlyph = Color(0xFF67249B)
+        mainSilhouette = Color(0xFFFFE794),
+        mainGlyph = Color(0xFF2C2000),
+        secondarySilhouette = Color(0xFFFFE794),
+        secondaryGlyph = Color(0xFF2C2000),
+        mainShape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
+        secondaryShape = CircleShape,
+        mainRotation = -14f,
+        secondaryRotation = 14f
     )
 }
 
@@ -299,6 +327,8 @@ private fun StyleStudyArtwork(
             icon = spec.mainIcon,
             glyphColor = spec.mainGlyph,
             silhouetteColor = spec.mainSilhouette,
+            shape = spec.mainShape,
+            rotation = spec.mainRotation,
             size = 69.dp,
             iconSize = 32.dp
         )
@@ -306,6 +336,8 @@ private fun StyleStudyArtwork(
             icon = Icons.Rounded.MusicNote,
             glyphColor = spec.secondaryGlyph,
             silhouetteColor = spec.secondarySilhouette,
+            shape = spec.secondaryShape,
+            rotation = spec.secondaryRotation,
             size = 38.dp,
             iconSize = 18.dp
         )
@@ -316,21 +348,18 @@ private fun StyleStudyArtwork(
 private fun StudyIcon(
     icon: ImageVector,
     glyphColor: Color,
-    silhouetteColor: Color?,
+    silhouetteColor: Color,
+    shape: Shape,
+    rotation: Float,
     size: Dp,
     iconSize: Dp
 ) {
-    val shape = RoundedCornerShape(size * 0.24f)
     Box(
         modifier = Modifier
             .size(size)
-            .then(
-                if (silhouetteColor != null) {
-                    Modifier.clip(shape).background(silhouetteColor)
-                } else {
-                    Modifier
-                }
-            ),
+            .rotate(rotation)
+            .clip(shape)
+            .background(silhouetteColor),
         contentAlignment = Alignment.Center
     ) {
         Icon(
