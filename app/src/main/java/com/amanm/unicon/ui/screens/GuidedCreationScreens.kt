@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Circle
 import androidx.compose.material.icons.rounded.Colorize
 import androidx.compose.material.icons.rounded.Contrast
@@ -487,7 +488,12 @@ fun IconDirectionScreen(
                     )
                     Text(
                         text = stringResource(R.string.icon_direction_tap_hint),
-                        style = UniconText.body15,
+                        style = uniconStyle(
+                            size = 14f,
+                            weight = FontWeight.Normal,
+                            lineHeightPercent = 1.43f,
+                            display = false
+                        ),
                         color = scheme.onSurfaceVariant
                     )
                 }
@@ -500,6 +506,15 @@ fun IconDirectionScreen(
                             draft.selectedSkillIds.size
                         ),
                         leadingIcon = Icons.Rounded.Tune,
+                        leadingTint = scheme.primary,
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = null,
+                                tint = scheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
                         onClick = onOpenPackSkills
                     )
                 }
