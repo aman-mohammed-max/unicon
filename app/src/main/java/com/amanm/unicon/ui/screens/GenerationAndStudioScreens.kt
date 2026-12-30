@@ -2339,6 +2339,7 @@ fun PackOptionsScreen(
     onExport: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val scheme = MaterialTheme.colorScheme
     val pack = state.currentPack
     var nameText by remember(pack?.name) { mutableStateOf(pack?.name.orEmpty()) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -2369,14 +2370,16 @@ fun PackOptionsScreen(
                     IconSampleArtwork(
                         size = 82.dp,
                         shape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        containerColor = scheme.tertiaryContainer,
+                        contentColor = scheme.onTertiaryContainer,
                         fallbackIcon = Icons.Rounded.PhotoCamera,
                         iconSize = 39.dp
                     )
                     IconSampleArtwork(
                         size = 70.dp,
                         shape = CircleShape,
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        containerColor = scheme.primaryContainer,
+                        contentColor = scheme.onPrimaryContainer,
                         fallbackIcon = Icons.Rounded.Call,
                         iconSize = 33.dp
                     )
@@ -2394,18 +2397,45 @@ fun PackOptionsScreen(
                         title = stringResource(R.string.options_duplicate_title),
                         subtitle = stringResource(R.string.options_duplicate_subtitle),
                         leadingIcon = Icons.Rounded.ContentCopy,
+                        leadingTint = scheme.primary,
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = null,
+                                tint = scheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
                         onClick = onDuplicate
                     )
                     GroupedSettingRow(
                         title = stringResource(R.string.options_export_title),
                         subtitle = stringResource(R.string.options_export_subtitle),
                         leadingIcon = Icons.Rounded.IosShare,
+                        leadingTint = scheme.primary,
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = null,
+                                tint = scheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
                         onClick = onExport
                     )
                     GroupedSettingRow(
                         title = stringResource(R.string.options_delete_title),
                         subtitle = stringResource(R.string.options_delete_subtitle),
                         leadingIcon = Icons.Rounded.Delete,
+                        leadingTint = scheme.primary,
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = null,
+                                tint = scheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
                         onClick = { showDeleteDialog = true }
                     )
                 }
