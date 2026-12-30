@@ -31,13 +31,19 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LocalFlorist
+import androidx.compose.material.icons.rounded.Mail
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.UploadFile
@@ -793,30 +799,60 @@ private fun PackPreviewTile(
     }
 
     // Design sample preview glyphs used when a pack has no rendered PNG yet.
-    val sampleIcons = listOf(
-        Icons.Rounded.Call,
-        Icons.Rounded.PhotoCamera,
-        Icons.Rounded.MusicNote,
-        Icons.Rounded.Map
-    )
-    val sampleBgs = listOf(
-        Color(0xFFFFD426),
-        Color(0xFFFFE794),
-        Color(0xFFC6F4D6),
-        Color(0xFFE6C2FF)
-    )
-    val sampleTints = listOf(
-        Color(0xFF2C2000),
-        Color(0xFF2C2000),
-        Color(0xFF0A361D),
-        Color(0xFF210538)
-    )
-    val sampleShapes = listOf(
-        CircleShape,
-        RoundedCornerShape(21.dp),
-        RoundedCornerShape(21.dp),
-        CircleShape
-    )
+    val sampleIcons = when {
+        pack.name.equals("Minimal Mono", ignoreCase = true) ||
+            pack.starterStyle == StarterStyle.MONOCHROME -> listOf(
+                Icons.Rounded.Language,
+                Icons.Rounded.Schedule,
+                Icons.Rounded.Calculate,
+                Icons.Rounded.Settings
+            )
+        pack.name.equals("Plum Dusk", ignoreCase = true) -> listOf(
+            Icons.Rounded.ChatBubble,
+            Icons.Rounded.Mail,
+            Icons.Rounded.CalendarToday,
+            Icons.Rounded.Folder
+        )
+        else -> listOf(
+            Icons.Rounded.Call,
+            Icons.Rounded.PhotoCamera,
+            Icons.Rounded.MusicNote,
+            Icons.Rounded.Map
+        )
+    }
+    val sampleBgs = when {
+        pack.name.equals("Minimal Mono", ignoreCase = true) ||
+            pack.starterStyle == StarterStyle.MONOCHROME -> List(4) { Color(0xFFE9D4F5) }
+        pack.name.equals("Plum Dusk", ignoreCase = true) -> listOf(
+            Color(0xFFE6C2FF),
+            Color(0xFFFFD6E7),
+            Color(0xFFFFE794),
+            Color(0xFFC6F4D6)
+        )
+        else -> listOf(
+            Color(0xFFFCF6FF),
+            Color(0xFFFFE794),
+            Color(0xFFC6F4D6),
+            Color(0xFFD7E3FF)
+        )
+    }
+    val sampleTints = when {
+        pack.name.equals("Minimal Mono", ignoreCase = true) ||
+            pack.starterStyle == StarterStyle.MONOCHROME -> List(4) { Color(0xFF1E0A2B) }
+        pack.name.equals("Plum Dusk", ignoreCase = true) -> listOf(
+            Color(0xFF210538),
+            Color(0xFF310B1F),
+            Color(0xFF2C2000),
+            Color(0xFF0B3D20)
+        )
+        else -> listOf(
+            Color(0xFF210538),
+            Color(0xFF2C2000),
+            Color(0xFF0B3D20),
+            Color(0xFF0A165E)
+        )
+    }
+    val sampleShapes = List(4) { tileShape(pack.shape) }
     val safeSlot = slot.coerceIn(0, 3)
 
     Box(
