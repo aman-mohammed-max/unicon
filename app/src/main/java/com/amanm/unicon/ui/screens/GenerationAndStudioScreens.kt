@@ -201,7 +201,7 @@ private data class StudioGridEntry(
 )
 
 @Composable
-private fun IconSampleArtwork(
+internal fun IconSampleArtwork(
     size: Dp,
     shape: Shape,
     containerColor: Color,

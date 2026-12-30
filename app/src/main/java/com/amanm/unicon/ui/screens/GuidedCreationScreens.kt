@@ -41,8 +41,10 @@ import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.LocalFlorist
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.NearMe
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WaterDrop
@@ -89,7 +91,6 @@ import com.amanm.unicon.ui.components.AppTopBar
 import com.amanm.unicon.ui.components.DetailTopBar
 import com.amanm.unicon.ui.components.GroupedSettingRow
 import com.amanm.unicon.ui.components.GroupedSettings
-import com.amanm.unicon.ui.components.IconBitmapTile
 import com.amanm.unicon.ui.components.PrimaryActionButton
 import com.amanm.unicon.ui.components.SecondaryTextAction
 import com.amanm.unicon.ui.components.SelectionControl
@@ -949,6 +950,38 @@ fun SamplePreviewScreen(
                                 .padding(18.dp)
                         ) {
                             val tileSize = minOf(98.dp, (maxWidth - 16.dp) / 3f)
+                            val sampleIcons = listOf(
+                                Icons.Rounded.Call,
+                                Icons.Rounded.PhotoCamera,
+                                Icons.Rounded.Chat,
+                                Icons.Rounded.NearMe,
+                                Icons.Rounded.PhotoLibrary,
+                                Icons.Rounded.MusicNote
+                            )
+                            val sampleShapes = listOf(
+                                CircleShape,
+                                ScallopedShape(lobes = 10, depthFraction = 0.14f),
+                                RoundedCornerShape(24.dp),
+                                RoundedCornerShape(24.dp),
+                                ScallopedShape(lobes = 10, depthFraction = 0.14f),
+                                CircleShape
+                            )
+                            val sampleContainers = listOf(
+                                scheme.primaryContainer,
+                                scheme.tertiaryContainer,
+                                scheme.primaryContainer,
+                                scheme.primaryContainer,
+                                scheme.primaryContainer,
+                                scheme.tertiaryContainer
+                            )
+                            val sampleContent = listOf(
+                                scheme.onPrimaryContainer,
+                                scheme.onTertiaryContainer,
+                                scheme.onPrimaryContainer,
+                                scheme.onPrimaryContainer,
+                                scheme.onPrimaryContainer,
+                                scheme.onTertiaryContainer
+                            )
                             Column(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -962,11 +995,15 @@ fun SamplePreviewScreen(
                                         for (col in 0..2) {
                                             val index = row * 3 + col
                                             val label = sampleLabels[index]
-                                            IconBitmapTile(
+                                            IconSampleArtwork(
+                                                size = tileSize,
+                                                shape = sampleShapes[index],
+                                                containerColor = sampleContainers[index],
+                                                fallbackIcon = sampleIcons[index],
+                                                iconSize = 46.dp,
                                                 imagePath = paths.getOrNull(index).orEmpty(),
                                                 label = label,
-                                                shape = draft.iconShape,
-                                                size = tileSize
+                                                contentColor = sampleContent[index]
                                             )
                                         }
                                     }
