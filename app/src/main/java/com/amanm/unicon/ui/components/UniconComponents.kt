@@ -556,7 +556,10 @@ fun PrimaryActionButton(
             Icon(icon, contentDescription = null, modifier = Modifier.size(iconSize))
             Spacer(Modifier.width(10.dp))
         }
-        Text(text = text, style = UniconText.body16Medium)
+        Text(
+            text = text,
+            style = UniconText.body16Medium.copy(lineHeight = 19.sp)
+        )
     }
 }
 
