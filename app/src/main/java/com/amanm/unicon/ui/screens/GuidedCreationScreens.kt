@@ -1222,7 +1222,7 @@ private fun PromptCard(
                 text = stringResource(R.string.describe_pack_style_prompt),
                 style = uniconStyle(
                     size = 14f,
-                    weight = FontWeight.Medium,
+                    weight = FontWeight.Bold,
                     lineHeightPercent = 1.28f
                 ),
                 color = scheme.onSurface
@@ -1425,7 +1425,7 @@ private fun AutoColorCard(
             ) {
                 Text(
                     text = stringResource(R.string.describe_pack_colors_prefix),
-                    style = uniconStyle(12f, lineHeightPercent = 1.4f, display = false),
+                    style = uniconStyle(13f, lineHeightPercent = 15f / 13f, display = false),
                     color = scheme.onSurfaceVariant
                 )
                 Box(
@@ -1438,7 +1438,7 @@ private fun AutoColorCard(
                         onValueChange = onCustomPaletteTextChange,
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        textStyle = uniconStyle(12f, lineHeightPercent = 1.4f, display = false)
+                        textStyle = uniconStyle(13f, lineHeightPercent = 15f / 13f, display = false)
                             .copy(color = scheme.onSurface),
                         cursorBrush = SolidColor(scheme.primary)
                     )
@@ -1507,9 +1507,8 @@ private fun ShapeCard(
             text = stringResource(R.string.describe_pack_icon_shape),
             style = uniconStyle(
                 size = 14f,
-                weight = FontWeight.Medium,
+                weight = FontWeight.Bold,
                 lineHeightPercent = 1.3f,
-                display = false
             ),
             color = scheme.onSurface
         )
