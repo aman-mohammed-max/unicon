@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="skills_title_library">Skill library</string>
+    <string name="skills_title_add">Add a skill</string>
+    <string name="skills_title_details">Skill details</string>
+    <string name="skills_title_edit">Edit skill</string>
+    <string name="skills_title_review">Review import</string>
+    <string name="skills_title_remove">Remove skill</string>
+    <string name="skills_title_pack">Pack skills</string>
+
+    <string name="skills_hero_title">My skills</string>
+    <plurals name="skills_defaults_count">
+        <item quantity="one">%1$d default for new packs</item>
+        <item quantity="other">%1$d defaults for new packs</item>
+    </plurals>
+    <string name="skills_library_note">Open a skill to edit its instructions or change its default.</string>
+    <string name="skills_row_default">Default · %1$s</string>
+    <string name="skills_row_builtin_off">Built-in · Off by default</string>
+    <string name="skills_row_imported_off">Imported · Off by default</string>
+    <string name="skills_row_custom_off">Custom · Off by default</string>
+    <string name="skills_default_description">Style guidance</string>
+    <string name="skills_empty_library">No skills saved yet. Add one to get started.</string>
+    <string name="skills_action_add">Add a skill</string>
+    <string name="skills_cd_toggle_default">Toggle default for new packs</string>
+
+    <string name="skills_add_headline">Add guidance</string>
+    <string name="skills_add_subtitle">Write a visual rule or import a Markdown skill.</string>
+    <string name="skills_add_write_title">Write a skill</string>
+    <string name="skills_add_write_subtitle">Start with your own instructions</string>
+    <string name="skills_add_file_title">Choose a file</string>
+    <string name="skills_add_file_subtitle">Open a Markdown file</string>
+    <string name="skills_add_link_label">Import from a link</string>
+    <string name="skills_add_link_placeholder">Paste a skill URL</string>
+    <string name="skills_add_review_link">Review linked skill</string>
+    <string name="skills_add_fetching">Fetching…</string>
+    <string name="skills_action_cancel">Cancel</string>
+
+    <string name="skills_default_row_title">Default for new packs</string>
+    <string name="skills_state_on">On</string>
+    <string name="skills_state_off">Off</string>
+    <string name="skills_action_edit">Edit skill</string>
+    <string name="skills_action_remove">Remove skill</string>
+    <string name="skills_action_keep">Keep skill</string>
+    <string name="skills_not_found">Skill not found.</string>
+
+    <string name="skills_field_name">Name</string>
+    <string name="skills_field_description">Description</string>
+    <string name="skills_field_instructions">Instructions</string>
+    <string name="skills_action_save">Save skill</string>
+
+    <string name="skills_source_prefix">Imported from</string>
+    <string name="skills_size_bytes">%1$d bytes</string>
+    <string name="skills_size_kb">%1$d KB</string>
+    <string name="skills_meta">%1$s · %2$s</string>
+    <string name="skills_action_add_to_my_skills">Add to my skills</string>
+    <string name="skills_no_pending_import">No pending skill import.</string>
+
+    <string name="skills_remove_title">Remove %1$s?</string>
+    <string name="skills_remove_body">New packs will no longer offer this skill. Your saved packs keep their icons and instructions.</string>
+    <string name="skills_remove_fallback_name">skill</string>
+
+    <string name="skills_pack_subtitle">Choose guidance for this pack.</string>
+    <string name="skills_pack_manage_title">Manage skills</string>
+    <string name="skills_pack_manage_subtitle">Add or edit your library</string>
+    <plurals name="skills_pack_use_action">
+        <item quantity="one">Use %1$d skill</item>
+        <item quantity="other">Use %1$d skills</item>
+    </plurals>
+    <string name="skills_pack_fallback_title">Untitled pack</string>
+</resources>

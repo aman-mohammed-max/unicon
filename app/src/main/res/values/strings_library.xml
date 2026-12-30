@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 01 Welcome -->
+    <string name="welcome_provider_ready">%1$s Ready</string>
+    <string name="welcome_default_provider">ChatGPT</string>
+    <string name="welcome_title">Unicon</string>
+    <string name="welcome_open_source">Open Source</string>
+    <string name="welcome_description">Describe any icon style, auto-color from your wallpaper, redesign any icon in one tap, and apply straight to your launcher.</string>
+    <string name="welcome_open_packs">Open My Packs</string>
+    <string name="cd_open_ai_connection">Open AI connection</string>
+
+    <!-- 02 My Packs -->
+    <string name="my_packs_search_placeholder">Search your packs</string>
+    <string name="my_packs_new_pack">New Pack</string>
+    <string name="pack_status_active">Active</string>
+    <string name="pack_status_open">Open</string>
+    <string name="pack_icons_active_on">icons · Active on %1$s</string>
+    <string name="pack_icons_saved_locally">icons · Saved locally</string>
+    <string name="pack_icons_monochrome">icons · Monochrome glyphs</string>
+    <string name="my_packs_no_results">No packs match \"%1$s\"</string>
+    <string name="my_packs_clear_search">Clear search</string>
+
+    <!-- 23 Empty Library / My packs -->
+    <string name="empty_library_top_title">My packs</string>
+    <string name="empty_library_headline">Your first pack</string>
+    <string name="empty_library_description">Choose a style and try it on six icons.</string>
+    <string name="empty_library_restore_title">Restore from backup</string>
+    <string name="empty_library_restore_subtitle">Choose a Unicon backup file</string>
+    <string name="empty_library_create_pack">Create a pack</string>
+</resources>

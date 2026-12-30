@@ -1,9 +1,13 @@
 package com.amanm.unicon.ui.screens
 
-import androidx.compose.foundation.BorderStroke
+import android.graphics.BitmapFactory
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,78 +17,350 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.FormatPaint
+import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Mail
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.Podcasts
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.ShoppingBag
+import androidx.compose.material.icons.rounded.Undo
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.amanm.unicon.data.model.GeneratedIcon
+import androidx.compose.ui.unit.sp
+import com.amanm.unicon.R
 import com.amanm.unicon.data.model.IconShape
+import com.amanm.unicon.data.model.InstalledAppInfo
 import com.amanm.unicon.ui.UniconUiState
-import com.amanm.unicon.ui.components.ClusterCard
-import com.amanm.unicon.ui.components.ClusteredActionRow
+import com.amanm.unicon.ui.components.AppTopBar
+import com.amanm.unicon.ui.components.CircleIconButton
+import com.amanm.unicon.ui.components.DetailTopBar
+import com.amanm.unicon.ui.components.GroupedSettingRow
+import com.amanm.unicon.ui.components.GroupedSettings
 import com.amanm.unicon.ui.components.IconBitmapTile
 import com.amanm.unicon.ui.components.OutlinedPillButton
-import com.amanm.unicon.ui.components.PrimaryPillButton
+import com.amanm.unicon.ui.components.PrimaryActionButton
 import com.amanm.unicon.ui.components.ScallopedEmblem
-import com.amanm.unicon.ui.components.StatusPill
-import com.amanm.unicon.ui.components.TonalPillButton
-import com.amanm.unicon.ui.components.UniconTopBar
+import com.amanm.unicon.ui.components.SecondaryTextAction
+import com.amanm.unicon.ui.components.TopBarChip
+import com.amanm.unicon.ui.components.UniconField
 import com.amanm.unicon.ui.theme.LocalUniconColors
+import com.amanm.unicon.ui.theme.ScallopedShape
+import com.amanm.unicon.ui.theme.UniconText
+import com.amanm.unicon.ui.theme.uniconStyle
+import java.io.File
 import kotlin.math.roundToInt
+
+private val PastelGlyph = Color(0xFF1E0A2B)
+private val DarkWallpaperColor = Color(0xFF1E0A2B)
+private val DarkWallpaperContent = Color(0xFFF6EAFF)
+
+private val StreamTileColors = listOf(
+    Color(0xFFE6C2FF),
+    Color(0xFFFFE794),
+    Color(0xFFEEDBF8),
+    Color(0xFFD7E3FF),
+    Color(0xFFC6F4D6),
+    Color(0xFFFFD6E7),
+    Color(0xFFE9D4F5),
+    Color(0xFFE9D4F5)
+)
+
+private val StudioGridColors = listOf(
+    Color(0xFFE6C2FF),
+    Color(0xFFFFE794),
+    Color(0xFFEEDBF8),
+    Color(0xFFD7E3FF),
+    Color(0xFFC6F4D6),
+    Color(0xFFFFD6E7),
+    Color(0xFFFFDAD6)
+)
+
+private val RedesignColorOptions = listOf(
+    Color(0xFFFFE794),
+    Color(0xFFE6C2FF),
+    Color(0xFFC6F4D6),
+    Color(0xFFFFD6E7),
+    Color(0xFFD7E3FF)
+)
+
+private data class StudioGridEntry(
+    val key: String,
+    val label: String,
+    val category: String,
+    val backgroundColor: Color,
+    val icon: ImageVector? = null,
+    val imagePath: String? = null,
+    val isMissing: Boolean = false,
+    val packageName: String? = null
+)
+
+@Composable
+private fun IconSampleArtwork(
+    size: Dp,
+    shape: Shape,
+    containerColor: Color,
+    fallbackIcon: ImageVector,
+    iconSize: Dp,
+    modifier: Modifier = Modifier,
+    imagePath: String? = null,
+    label: String = "",
+    contentColor: Color = PastelGlyph
+) {
+    val bitmap = remember(imagePath) {
+        if (imagePath != null && imagePath.isNotBlank() && File(imagePath).exists()) {
+            BitmapFactory.decodeFile(imagePath)?.asImageBitmap()
+        } else {
+            null
+        }
+    }
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(shape)
+            .background(containerColor),
+        contentAlignment = Alignment.Center
+    ) {
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap,
+                contentDescription = label.ifBlank { null },
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            Icon(
+                imageVector = fallbackIcon,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(iconSize)
+            )
+        }
+    }
+}
+
+@Composable
+private fun BoldPillButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.primary,
+    contentColor: Color = MaterialTheme.colorScheme.onPrimary,
+    height: Dp = 56.dp,
+    enabled: Boolean = true,
+    icon: ImageVector? = null,
+    iconSize: Dp = 20.dp,
+    iconGap: Dp = 10.dp
+) {
+    val bg = if (enabled) containerColor else containerColor.copy(alpha = 0.38f)
+    val fg = if (enabled) contentColor else contentColor.copy(alpha = 0.6f)
+    Row(
+        modifier = modifier
+            .height(height)
+            .clip(CircleShape)
+            .background(bg)
+            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = fg,
+                modifier = Modifier.size(iconSize)
+            )
+            Spacer(Modifier.width(iconGap))
+        }
+        Text(text = text, style = UniconText.title15, color = fg)
+    }
+}
+
+@Composable
+private fun PromptPill(
+    text: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    containerColor: Color,
+    contentColor: Color,
+    enabled: Boolean = true
+) {
+    val bg = if (enabled) containerColor else containerColor.copy(alpha = 0.38f)
+    val fg = if (enabled) contentColor else contentColor.copy(alpha = 0.6f)
+    Row(
+        modifier = modifier
+            .height(34.dp)
+            .clip(CircleShape)
+            .background(bg)
+            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = fg,
+            modifier = Modifier.size(16.dp)
+        )
+        Text(text = text, style = UniconText.body13Medium, color = fg)
+    }
+}
+
+@Composable
+private fun FilterPill(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    height: Dp = 30.dp
+) {
+    Row(
+        modifier = Modifier
+            .height(height)
+            .clip(CircleShape)
+            .background(
+                if (selected) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.surfaceContainer
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        if (selected) {
+            Icon(
+                imageVector = Icons.Rounded.Check,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(14.dp)
+            )
+        }
+        Text(
+            text = label,
+            style = uniconStyle(
+                size = 13f,
+                weight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                lineHeightPercent = 1.25f
+            ),
+            color = if (selected) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun GenStepRow(
+    text: String,
+    icon: ImageVector,
+    shape: RoundedCornerShape,
+    contentColor: Color,
+    iconTint: Color,
+    emphasized: Boolean = false
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(44.dp)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = iconTint,
+            modifier = Modifier.size(18.dp)
+        )
+        Text(
+            text = text,
+            style = if (emphasized) UniconText.body13Medium else UniconText.body13,
+            color = contentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
 
 /**
  * Screen 05 — Generating Pack
@@ -95,32 +371,159 @@ fun GeneratingPackScreen(
     onConfirmStopAndKeep: () -> Unit
 ) {
     val gen = state.generation
-    val progress = if (gen.totalCount > 0) {
-        gen.completedCount.toFloat() / gen.totalCount.toFloat()
-    } else 0f
+    val total = if (gen.totalCount > 0) gen.totalCount else state.draft.selectedPackages.size
+    val completed = gen.completedCount.coerceIn(0, total.coerceAtLeast(0))
+    val progress = if (total > 0) completed.toFloat() / total.toFloat() else 0f
+    val percent = (progress * 100f).roundToInt()
+    val fallbackPackName = stringResource(R.string.gen_pack_fallback)
+    val packName = gen.packName.ifBlank {
+        state.currentPack?.name ?: state.draft.name.ifBlank { fallbackPackName }
+    }
+    val shapePhrase = stringResource(iconShapePromptRes(state.currentPack?.shape ?: state.draft.iconShape))
+    val livePaths = remember(gen.liveIconPaths) { gen.liveIconPaths.takeLast(8).reversed() }
+    val streamIcons = listOf(
+        Icons.Rounded.Call,
+        Icons.Rounded.PhotoCamera,
+        Icons.Rounded.ChatBubble,
+        Icons.Rounded.Map,
+        Icons.Rounded.MusicNote,
+        Icons.Rounded.PhotoLibrary,
+        Icons.Rounded.Mail,
+        Icons.Rounded.Settings
+    )
     var confirmStop by remember { mutableStateOf(false) }
 
+    BackHandler(enabled = !confirmStop) {
+        confirmStop = true
+    }
+
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surface,
+        topBar = {
+            AppTopBar(
+                title = stringResource(R.string.gen_title),
+                onBack = { confirmStop = true },
+                backIcon = Icons.Rounded.Close,
+                backIconSize = 22.dp,
+                backDescription = stringResource(R.string.cd_close_generation),
+                trailing = {
+                    TopBarChip(
+                        text = stringResource(R.string.gen_apps_chip, total),
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                    )
+                }
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(24.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(
-                    text = "Generating ${gen.packName}",
-                    style = MaterialTheme.typography.displaySmall,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = gen.currentStage.ifBlank { "Preparing generation queue..." },
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Surface(
+                    shape = RoundedCornerShape(28.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(22.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        text = completed.toString(),
+                                        style = UniconText.display46,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.alignByBaseline()
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(
+                                        text = stringResource(R.string.gen_progress_of, total),
+                                        style = uniconStyle(18f, FontWeight.Medium, 1.4f),
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.alignByBaseline()
+                                    )
+                                }
+                                Text(
+                                    text = stringResource(R.string.gen_designing_pack, packName),
+                                    style = UniconText.body12,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            ScallopedEmblem(
+                                icon = Icons.Rounded.AutoAwesome,
+                                size = 64.dp,
+                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                iconScale = 26f / 64f,
+                                depthFraction = 0.14f
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(10.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surface)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(progress.coerceIn(0f, 1f))
+                                    .height(10.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primary)
+                            )
+                        }
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    GenStepRow(
+                        text = stringResource(R.string.gen_scanned_step, total),
+                        icon = Icons.Rounded.CheckCircle,
+                        shape = RoundedCornerShape(
+                            topStart = 24.dp,
+                            topEnd = 24.dp,
+                            bottomStart = 6.dp,
+                            bottomEnd = 6.dp
+                        ),
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        iconTint = LocalUniconColors.current.success
+                    )
+                    GenStepRow(
+                        text = stringResource(R.string.gen_generating_step, shapePhrase, completed, total),
+                        icon = Icons.Rounded.AutoAwesome,
+                        shape = RoundedCornerShape(6.dp),
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        iconTint = MaterialTheme.colorScheme.primary,
+                        emphasized = true
+                    )
+                    GenStepRow(
+                        text = stringResource(R.string.gen_applying_step),
+                        icon = Icons.Rounded.Palette,
+                        shape = RoundedCornerShape(
+                            topStart = 6.dp,
+                            topEnd = 6.dp,
+                            bottomStart = 24.dp,
+                            bottomEnd = 24.dp
+                        ),
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        iconTint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
                 Surface(
                     shape = RoundedCornerShape(24.dp),
@@ -128,64 +531,72 @@ fun GeneratingPackScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
-                        modifier = Modifier.padding(18.dp),
+                        modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.Bottom
                         ) {
                             Text(
-                                text = "${gen.completedCount} of ${gen.totalCount} icons",
-                                style = MaterialTheme.typography.titleMedium
+                                text = stringResource(R.string.gen_live_icons),
+                                style = uniconStyle(16f, FontWeight.Bold, 1.4f),
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "${(progress * 100).roundToInt()}%",
-                                style = MaterialTheme.typography.titleMedium,
+                                text = stringResource(R.string.gen_percent, percent),
+                                style = uniconStyle(24f, FontWeight.Bold, 1.25f),
                                 color = MaterialTheme.colorScheme.primary
                             )
                         }
-                        LinearProgressIndicator(
-                            progress = { progress },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(10.dp)
-                                .clip(CircleShape)
-                        )
-                        if (gen.failedPackages.isNotEmpty()) {
-                            Text(
-                                text = "${gen.failedPackages.size} failed so far (can retry after batch)",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
-                    }
-                }
-
-                if (gen.liveIconPaths.isNotEmpty()) {
-                    Text(
-                        text = "Live icon stream",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(gen.liveIconPaths.takeLast(10).reversed()) { path ->
-                            IconBitmapTile(
-                                imagePath = path,
-                                label = "Generated",
-                                size = 60.dp
-                            )
+                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            for (row in 0 until 2) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    for (col in 0 until 4) {
+                                        val index = row * 4 + col
+                                        val livePath = livePaths.getOrNull(index)
+                                        if (livePath != null && livePath.isNotBlank()) {
+                                            IconBitmapTile(
+                                                imagePath = livePath,
+                                                label = stringResource(R.string.gen_generated_icon),
+                                                shape = IconShape.CIRCLE,
+                                                size = 72.dp
+                                            )
+                                        } else {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(72.dp)
+                                                    .alpha(if (index >= 6) 0.6f else 1f)
+                                                    .clip(CircleShape)
+                                                    .background(StreamTileColors[index]),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = streamIcons[index],
+                                                    contentDescription = null,
+                                                    tint = PastelGlyph,
+                                                    modifier = Modifier.size(32.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
 
             OutlinedPillButton(
-                text = "Stop",
+                text = stringResource(R.string.gen_stop),
                 onClick = { confirmStop = true },
                 modifier = Modifier.fillMaxWidth(),
-                icon = Icons.Rounded.Stop
+                height = 52.dp
             )
         }
     }
@@ -193,8 +604,8 @@ fun GeneratingPackScreen(
     if (confirmStop) {
         AlertDialog(
             onDismissRequest = { confirmStop = false },
-            title = { Text("Stop generation?") },
-            text = { Text("Icons generated so far will be saved, and unfinished apps will remain in your draft.") },
+            title = { Text(stringResource(R.string.gen_stop_dialog_title)) },
+            text = { Text(stringResource(R.string.gen_stop_dialog_body)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -202,11 +613,13 @@ fun GeneratingPackScreen(
                         onConfirmStopAndKeep()
                     }
                 ) {
-                    Text("Stop & keep ready")
+                    Text(stringResource(R.string.gen_stop_dialog_confirm))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmStop = false }) { Text("Continue generating") }
+                TextButton(onClick = { confirmStop = false }) {
+                    Text(stringResource(R.string.gen_stop_dialog_continue))
+                }
             }
         )
     }
@@ -223,52 +636,278 @@ fun GenerationPausedScreen(
 ) {
     val pack = state.currentPack
     val readyCount = pack?.readyCount ?: 0
-    val missingCount = pack?.missingCount ?: 0
+    val missingIcons = pack?.icons.orEmpty().filter { it.isMissing || it.imagePath.isBlank() }
+    val missingCount = pack?.missingCount ?: missingIcons.size
+    val totalCount = pack?.icons?.size?.takeIf { it > 0 } ?: (readyCount + missingCount)
+    val missingLabels = missingIcons.map { it.appLabel }
+    val separator = stringResource(R.string.paused_list_separator)
+    val missingSubtitle = when {
+        missingLabels.isEmpty() -> stringResource(R.string.paused_missing_none)
+        missingLabels.size == 1 -> missingLabels[0]
+        missingLabels.size == 2 -> stringResource(
+            R.string.paused_list_two,
+            missingLabels[0],
+            missingLabels[1]
+        )
+        missingLabels.size == 3 -> stringResource(
+            R.string.paused_list_three,
+            missingLabels[0],
+            missingLabels[1],
+            missingLabels[2]
+        )
+        else -> stringResource(
+            R.string.paused_list_more,
+            missingLabels.take(3).joinToString(separator),
+            missingLabels.size - 3
+        )
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { UniconTopBar(title = "Generation paused") }
+        topBar = {
+            DetailTopBar(
+                title = stringResource(R.string.paused_title),
+                onBack = onOpenReadyIcons
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(24.dp),
+                .padding(16.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                ScallopedEmblem(
-                    icon = Icons.Rounded.WarningAmber,
-                    size = 76.dp,
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = stringResource(R.string.paused_count, readyCount, totalCount),
+                    style = UniconText.display68,
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "$readyCount icons ready · $missingCount missing",
-                    style = MaterialTheme.typography.headlineMedium
+                    text = stringResource(R.string.paused_ready),
+                    style = UniconText.display36,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconSampleArtwork(
+                        size = 98.dp,
+                        shape = CircleShape,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        fallbackIcon = Icons.Rounded.Call,
+                        iconSize = 46.dp
+                    )
+                    IconSampleArtwork(
+                        size = 98.dp,
+                        shape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        fallbackIcon = Icons.Rounded.PhotoCamera,
+                        iconSize = 46.dp
+                    )
+                    IconSampleArtwork(
+                        size = 98.dp,
+                        shape = RoundedCornerShape(24.dp),
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        fallbackIcon = Icons.Rounded.ChatBubble,
+                        iconSize = 46.dp
+                    )
+                }
+                GroupedSettings {
+                    GroupedSettingRow(
+                        title = stringResource(R.string.paused_unfinished, missingCount),
+                        subtitle = missingSubtitle,
+                        leadingIcon = Icons.Rounded.Refresh,
+                        onClick = onRetryMissing
+                    )
+                }
                 Text(
-                    text = "Your ready icons are safely saved in ${pack?.name ?: "this pack"}. Retry only the missing apps or open the studio now.",
-                    style = MaterialTheme.typography.bodyLarge,
+                    text = stringResource(R.string.paused_note, readyCount),
+                    style = UniconText.body15,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                PrimaryPillButton(
-                    text = "Retry $missingCount missing",
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                PrimaryActionButton(
+                    text = stringResource(R.string.paused_retry, missingCount),
                     onClick = onRetryMissing,
                     enabled = missingCount > 0,
-                    modifier = Modifier.fillMaxWidth(),
                     icon = Icons.Rounded.Refresh
                 )
-                OutlinedPillButton(
-                    text = "Open ready icons",
-                    onClick = onOpenReadyIcons,
-                    modifier = Modifier.fillMaxWidth()
+                SecondaryTextAction(
+                    text = stringResource(R.string.paused_open_ready),
+                    onClick = onOpenReadyIcons
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun StudioTopBar(
+    title: String,
+    subtitle: String,
+    onBack: () -> Unit,
+    onOpenOptions: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(64.dp)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .clickable(onClick = onBack),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = stringResource(R.string.cd_navigate_back),
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = title,
+                style = uniconStyle(20f, FontWeight.Bold, 1.25f),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = subtitle,
+                style = UniconText.body12,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        CircleIconButton(
+            icon = Icons.Rounded.Edit,
+            onClick = onOpenOptions,
+            contentDescription = stringResource(R.string.cd_edit_pack),
+            size = 40.dp,
+            iconSize = 20.dp,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun StudioGridCell(
+    entry: StudioGridEntry,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .then(if (entry.packageName != null) Modifier.clickable(onClick = onClick) else Modifier),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(modifier = Modifier.size(68.dp), contentAlignment = Alignment.Center) {
+            if (entry.imagePath != null) {
+                IconBitmapTile(
+                    imagePath = entry.imagePath,
+                    label = entry.label,
+                    shape = IconShape.CIRCLE,
+                    size = 68.dp,
+                    isMissing = entry.isMissing
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(68.dp)
+                        .clip(CircleShape)
+                        .background(entry.backgroundColor),
+                    contentAlignment = Alignment.Center
+                ) {
+                    entry.icon?.let { icon ->
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = PastelGlyph,
+                            modifier = Modifier.size(30.dp)
+                        )
+                    }
+                }
+            }
+            if (selected) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .border(3.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AutoFixHigh,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+            }
+        }
+        Text(
+            text = entry.label,
+            style = if (selected) {
+                UniconText.body12Bold
+            } else {
+                uniconStyle(12f, FontWeight.Medium, 1.4f)
+            },
+            color = if (selected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun StudioToolbarButton(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(22.dp)
+        )
     }
 }
 
@@ -289,178 +928,270 @@ fun PackStudioScreen(
     val pack = state.currentPack
     var selectedCategory by remember { mutableStateOf("All") }
 
+    val placeholderEntries = listOf(
+        StudioGridEntry(
+            key = "phone",
+            label = stringResource(R.string.studio_placeholder_phone),
+            category = "System",
+            backgroundColor = StudioGridColors[0],
+            icon = Icons.Rounded.Call
+        ),
+        StudioGridEntry(
+            key = "camera",
+            label = stringResource(R.string.studio_placeholder_camera),
+            category = "System",
+            backgroundColor = StudioGridColors[1],
+            icon = Icons.Rounded.PhotoCamera
+        ),
+        StudioGridEntry(
+            key = "messages",
+            label = stringResource(R.string.studio_placeholder_messages),
+            category = "Social",
+            backgroundColor = StudioGridColors[2],
+            icon = Icons.Rounded.ChatBubble
+        ),
+        StudioGridEntry(
+            key = "maps",
+            label = stringResource(R.string.studio_placeholder_maps),
+            category = "Google",
+            backgroundColor = StudioGridColors[3],
+            icon = Icons.Rounded.Map
+        ),
+        StudioGridEntry(
+            key = "music",
+            label = stringResource(R.string.studio_placeholder_music),
+            category = "Google",
+            backgroundColor = StudioGridColors[4],
+            icon = Icons.Rounded.MusicNote
+        ),
+        StudioGridEntry(
+            key = "photos",
+            label = stringResource(R.string.studio_placeholder_photos),
+            category = "Google",
+            backgroundColor = StudioGridColors[5],
+            icon = Icons.Rounded.PhotoLibrary
+        ),
+        StudioGridEntry(
+            key = "gmail",
+            label = stringResource(R.string.studio_placeholder_gmail),
+            category = "Google",
+            backgroundColor = StudioGridColors[6],
+            icon = Icons.Rounded.Mail
+        ),
+        StudioGridEntry(
+            key = "chrome",
+            label = stringResource(R.string.studio_placeholder_chrome),
+            category = "Google",
+            backgroundColor = StudioGridColors[3],
+            icon = Icons.Rounded.Language
+        ),
+        StudioGridEntry(
+            key = "calendar",
+            label = stringResource(R.string.studio_placeholder_calendar),
+            category = "Google",
+            backgroundColor = StudioGridColors[0],
+            icon = Icons.Rounded.CalendarToday
+        ),
+        StudioGridEntry(
+            key = "clock",
+            label = stringResource(R.string.studio_placeholder_clock),
+            category = "System",
+            backgroundColor = StudioGridColors[2],
+            icon = Icons.Rounded.Schedule
+        ),
+        StudioGridEntry(
+            key = "calc",
+            label = stringResource(R.string.studio_placeholder_calc),
+            category = "Google",
+            backgroundColor = StudioGridColors[4],
+            icon = Icons.Rounded.Calculate
+        ),
+        StudioGridEntry(
+            key = "wallet",
+            label = stringResource(R.string.studio_placeholder_wallet),
+            category = "Google",
+            backgroundColor = StudioGridColors[1],
+            icon = Icons.Rounded.AccountBalanceWallet
+        ),
+        StudioGridEntry(
+            key = "notes",
+            label = stringResource(R.string.studio_placeholder_notes),
+            category = "Google",
+            backgroundColor = StudioGridColors[5],
+            icon = Icons.Rounded.Description
+        ),
+        StudioGridEntry(
+            key = "weather",
+            label = stringResource(R.string.studio_placeholder_weather),
+            category = "Google",
+            backgroundColor = StudioGridColors[3],
+            icon = Icons.Rounded.WbSunny
+        ),
+        StudioGridEntry(
+            key = "files",
+            label = stringResource(R.string.studio_placeholder_files),
+            category = "System",
+            backgroundColor = StudioGridColors[0],
+            icon = Icons.Rounded.Folder
+        ),
+        StudioGridEntry(
+            key = "settings",
+            label = stringResource(R.string.studio_placeholder_settings),
+            category = "System",
+            backgroundColor = StudioGridColors[2],
+            icon = Icons.Rounded.Settings
+        )
+    )
+
+    val realEntries = pack?.icons.orEmpty().mapIndexed { index, icon ->
+        StudioGridEntry(
+            key = icon.packageName,
+            label = icon.appLabel,
+            category = icon.category,
+            backgroundColor = StudioGridColors[index % StudioGridColors.size],
+            imagePath = icon.imagePath,
+            isMissing = icon.isMissing || icon.imagePath.isBlank(),
+            packageName = icon.packageName
+        )
+    }
+    val usingPlaceholders = realEntries.isEmpty()
+    val allEntries = if (usingPlaceholders) placeholderEntries else realEntries
+    val defaultPackTitle = stringResource(R.string.studio_default_pack)
+    val packTitle = pack?.name?.takeIf { it.isNotBlank() } ?: defaultPackTitle
+    val subtitle = stringResource(R.string.studio_subtitle, allEntries.size)
+    val highlightedKey = when {
+        state.currentIconPackage != null && allEntries.any { it.key == state.currentIconPackage } ->
+            state.currentIconPackage
+        usingPlaceholders -> "camera"
+        else -> allEntries.firstOrNull()?.key
+    }
+    val categoryChips = listOf(
+        "All" to stringResource(R.string.studio_filter_all, allEntries.size),
+        "Google" to stringResource(R.string.studio_filter_google),
+        "Social" to stringResource(R.string.studio_filter_social),
+        "System" to stringResource(R.string.studio_filter_system)
+    )
+    val filteredEntries = if (selectedCategory == "All") {
+        allEntries
+    } else {
+        allEntries.filter { it.category == selectedCategory }
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            UniconTopBar(
-                title = pack?.name ?: "Pack studio",
+            StudioTopBar(
+                title = packTitle,
+                subtitle = subtitle,
                 onBack = onBack,
-                actions = {
-                    TextButton(onClick = onOpenOptions) { Text("Edit") }
-                }
+                onOpenOptions = onOpenOptions
             )
         }
     ) { innerPadding ->
-        if (pack == null) {
-            Box(
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            Row(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .padding(vertical = 6.dp)
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Select a pack from My Packs.")
-            }
-        } else {
-            val categories = listOf("All") + pack.icons.map { it.category }.distinct().sorted() +
-                if (pack.missingCount > 0) listOf("Missing") else emptyList()
-
-            val visibleIcons = pack.icons.filter { icon ->
-                when (selectedCategory) {
-                    "All" -> true
-                    "Missing" -> icon.isMissing
-                    else -> icon.category == selectedCategory
+                categoryChips.forEach { (key, label) ->
+                    FilterPill(
+                        label = label,
+                        selected = selectedCategory == key,
+                        onClick = { selectedCategory = key },
+                        height = 30.dp
+                    )
                 }
             }
 
-            Box(
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(4),
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(18.dp)
             ) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    // Header summary + Apply CTA
-                    Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column {
-                                    Text(
-                                        text = "${pack.readyCount} ready · ${pack.shape.label}",
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-                                    Text(
-                                        text = if (pack.missingCount > 0) "${pack.missingCount} missing icons" else "All selected apps themed",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                PrimaryPillButton(
-                                    text = "Apply pack",
-                                    onClick = onApplyPack,
-                                    icon = Icons.Rounded.PlayArrow
-                                )
-                            }
-                        }
-                    }
-
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(categories) { cat ->
-                            FilterChip(
-                                selected = selectedCategory == cat,
-                                onClick = { selectedCategory = cat },
-                                label = { Text(cat) }
-                            )
-                        }
-                    }
-
-                    LazyVerticalGrid(
-                        columns = GridCells.Adaptive(minSize = 84.dp),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 104.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        items(visibleIcons, key = { it.packageName }) { icon ->
-                            StudioIconGridCell(
-                                icon = icon,
-                                shape = pack.shape,
-                                onClick = { onOpenIcon(icon.packageName) }
-                            )
-                        }
-                    }
+                items(filteredEntries, key = { it.key }) { entry ->
+                    StudioGridCell(
+                        entry = entry,
+                        selected = entry.key == highlightedKey,
+                        onClick = { entry.packageName?.let(onOpenIcon) }
+                    )
                 }
+            }
 
-                // Bottom Expressive Floating Toolbar
-                Surface(
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 16.dp),
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    shadowElevation = 6.dp
+                        .height(62.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        IconButton(onClick = onOpenBatchStyle, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.Rounded.Tune, contentDescription = "Batch style & contrast")
-                        }
-                        IconButton(onClick = onOpenAddApps, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.Rounded.Add, contentDescription = "Add apps")
-                        }
-                        if (pack.missingCount > 0) {
-                            IconButton(onClick = onRetryMissing, modifier = Modifier.size(48.dp)) {
-                                Icon(Icons.Rounded.Refresh, contentDescription = "Regenerate missing")
-                            }
-                        }
-                    }
+                    StudioToolbarButton(
+                        icon = Icons.Rounded.FormatPaint,
+                        contentDescription = stringResource(R.string.cd_batch_style),
+                        onClick = onOpenBatchStyle
+                    )
+                    StudioToolbarButton(
+                        icon = Icons.Rounded.Apps,
+                        contentDescription = stringResource(R.string.cd_installed_apps),
+                        onClick = onOpenAddApps
+                    )
+                    StudioToolbarButton(
+                        icon = Icons.Rounded.Refresh,
+                        contentDescription = stringResource(R.string.cd_regenerate_all),
+                        onClick = onRetryMissing
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(62.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary)
+                        .clickable(onClick = onApplyPack),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Check,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.studio_apply_pack),
+                        style = UniconText.title15,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun StudioIconGridCell(
-    icon: GeneratedIcon,
-    shape: IconShape,
-    onClick: () -> Unit
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
-            .padding(6.dp)
-    ) {
-        IconBitmapTile(
-            imagePath = icon.imagePath,
-            label = icon.appLabel,
-            shape = shape,
-            size = 62.dp,
-            isMissing = icon.isMissing
-        )
-        Text(
-            text = icon.appLabel,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }
 
 /**
- * Screen 07 — Redesign Icon (with press-and-hold compare)
+ * Screen 07 — Redesign Icon
  */
 @Composable
 fun RedesignIconScreen(
@@ -474,36 +1205,83 @@ fun RedesignIconScreen(
     val pack = state.currentPack
     val icon = state.currentIcon
     var holdCompareOriginal by remember { mutableStateOf(false) }
+    var promptHistory by remember(icon?.packageName) { mutableStateOf<List<String>>(emptyList()) }
+    var selectedColorIndex by remember(icon?.packageName) { mutableIntStateOf(0) }
 
-    val previewPath = if (holdCompareOriginal) {
-        icon?.imagePath.orEmpty()
+    val selectedPath = state.redesignCandidatePaths
+        .getOrNull(state.redesignSelectedIndex)
+        ?.takeIf { it.isNotBlank() }
+        ?: icon?.imagePath.orEmpty()
+    val previewPath = if (holdCompareOriginal) icon?.imagePath.orEmpty() else selectedPath
+    val previewColor = RedesignColorOptions[selectedColorIndex.coerceIn(0, RedesignColorOptions.lastIndex)]
+    val fallbackName = stringResource(R.string.redesign_fallback_name)
+    val iconName = icon?.appLabel?.takeIf { it.isNotBlank() } ?: fallbackName
+    val autoDescribeText = if (state.redesignAutoDescribing) {
+        stringResource(R.string.redesign_auto_describing)
     } else {
-        state.redesignCandidatePaths.getOrNull(state.redesignSelectedIndex) ?: icon?.imagePath.orEmpty()
+        stringResource(R.string.redesign_auto_describe)
+    }
+    val regenerateText = if (state.redesignGenerating) {
+        stringResource(R.string.redesign_regenerating)
+    } else {
+        stringResource(R.string.redesign_regenerate)
     }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { UniconTopBar(title = "Redesign ${icon?.appLabel ?: "icon"}", onBack = onBack) }
+        topBar = {
+            AppTopBar(
+                title = stringResource(R.string.redesign_title, iconName),
+                onBack = onBack,
+                trailing = {
+                    CircleIconButton(
+                        icon = Icons.Rounded.Undo,
+                        onClick = {
+                            val previous = promptHistory.lastOrNull()
+                            if (previous != null) {
+                                promptHistory = promptHistory.dropLast(1)
+                                onPromptChange(previous)
+                            }
+                        },
+                        contentDescription = stringResource(R.string.cd_undo_prompt),
+                        size = 40.dp,
+                        iconSize = 20.dp,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        tint = if (promptHistory.isEmpty()) {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                }
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
                 Surface(
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(28.dp),
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
                         modifier = Modifier
-                            .padding(24.dp)
-                            .fillMaxWidth(),
+                            .fillMaxWidth()
+                            .padding(vertical = 20.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Box(
                             modifier = Modifier.pointerInput(icon?.imagePath) {
@@ -516,74 +1294,185 @@ fun RedesignIconScreen(
                                 )
                             }
                         ) {
-                            IconBitmapTile(
+                            IconSampleArtwork(
+                                size = 144.dp,
+                                shape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
+                                containerColor = previewColor,
+                                fallbackIcon = Icons.Rounded.PhotoCamera,
+                                iconSize = 64.dp,
                                 imagePath = previewPath,
-                                label = icon?.appLabel ?: "App",
-                                shape = pack?.shape ?: IconShape.CIRCLE,
-                                size = 104.dp
+                                label = iconName
                             )
                         }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surface)
+                                .padding(horizontal = 14.dp, vertical = 6.dp)
                         ) {
-                            Icon(
-                                Icons.Rounded.Visibility,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                             Text(
-                                text = if (holdCompareOriginal) "Showing original" else "Press & hold icon to compare original",
-                                style = MaterialTheme.typography.labelMedium,
+                                text = stringResource(R.string.redesign_safe_zone_caption),
+                                style = uniconStyle(12f, FontWeight.Medium, 1.25f),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
                 }
 
-                OutlinedTextField(
-                    value = state.redesignPrompt,
-                    onValueChange = onPromptChange,
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("What should change?") },
-                    minLines = 2,
-                    maxLines = 4
-                )
-
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TonalPillButton(
-                        text = if (state.redesignAutoDescribing) "Describing..." else "Auto-Describe",
-                        onClick = onAutoDescribe,
-                        enabled = !state.redesignAutoDescribing,
-                        modifier = Modifier.weight(1f),
-                        icon = Icons.Rounded.AutoAwesome
-                    )
-                    OutlinedPillButton(
-                        text = if (state.redesignGenerating) "Generating..." else "Variants",
-                        onClick = onGenerateVariants,
-                        enabled = !state.redesignGenerating,
-                        modifier = Modifier.weight(1f),
-                        icon = Icons.Rounded.Refresh
-                    )
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(MaterialTheme.colorScheme.surface)
+                                .border(
+                                    width = 1.dp,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    shape = RoundedCornerShape(16.dp)
+                                )
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.redesign_prompt_label),
+                                style = UniconText.body12Medium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            BasicTextField(
+                                value = state.redesignPrompt,
+                                onValueChange = { newValue ->
+                                    if (newValue != state.redesignPrompt) {
+                                        promptHistory = promptHistory + state.redesignPrompt
+                                    }
+                                    onPromptChange(newValue)
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 40.dp),
+                                textStyle = UniconText.body16.copy(
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    lineHeight = 20.sp
+                                ),
+                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary)
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            PromptPill(
+                                text = autoDescribeText,
+                                icon = Icons.Rounded.AutoFixHigh,
+                                onClick = {
+                                    promptHistory = promptHistory + state.redesignPrompt
+                                    onAutoDescribe()
+                                },
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                enabled = !state.redesignAutoDescribing
+                            )
+                            PromptPill(
+                                text = regenerateText,
+                                icon = Icons.Rounded.Refresh,
+                                onClick = onGenerateVariants,
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                enabled = !state.redesignGenerating
+                            )
+                        }
+                    }
                 }
 
-                if (state.redesignGenerating) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.size(28.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(R.string.redesign_colors_title),
+                                style = UniconText.title16,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.redesign_colors_auto),
+                                style = UniconText.body12Medium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RedesignColorOptions.forEachIndexed { index, color ->
+                                val selected = selectedColorIndex == index
+                                Box(
+                                    modifier = Modifier
+                                        .size(52.dp)
+                                        .clip(CircleShape)
+                                        .background(color)
+                                        .then(
+                                            if (selected) {
+                                                Modifier.border(
+                                                    3.dp,
+                                                    MaterialTheme.colorScheme.primary,
+                                                    CircleShape
+                                                )
+                                            } else {
+                                                Modifier
+                                            }
+                                        )
+                                        .clickable { selectedColorIndex = index },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.PhotoCamera,
+                                        contentDescription = null,
+                                        tint = PastelGlyph,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
 
-            PrimaryPillButton(
-                text = "Save icon",
-                onClick = onCommitIcon,
-                modifier = Modifier.fillMaxWidth(),
-                icon = Icons.Rounded.Check
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                BoldPillButton(
+                    text = stringResource(R.string.redesign_cancel),
+                    onClick = onBack,
+                    modifier = Modifier.weight(1f),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    height = 56.dp
+                )
+                BoldPillButton(
+                    text = stringResource(R.string.redesign_use_icon),
+                    onClick = onCommitIcon,
+                    modifier = Modifier.weight(1f),
+                    height = 56.dp
+                )
+            }
         }
     }
 }
@@ -601,10 +1490,37 @@ fun ChooseVariationScreen(
 ) {
     val pack = state.currentPack
     val icon = state.currentIcon
+    val candidatePaths = state.redesignCandidatePaths
+    val startIndex = (candidatePaths.size - 3).coerceAtLeast(0)
+    val alternativeIndices = (startIndex until candidatePaths.size).take(3).toList()
+    val selectedPath = candidatePaths
+        .getOrNull(state.redesignSelectedIndex)
+        ?.takeIf { it.isNotBlank() }
+        ?: icon?.imagePath.orEmpty()
+    val fallbackName = stringResource(R.string.variation_app_fallback)
+    val appName = icon?.appLabel?.takeIf { it.isNotBlank() } ?: fallbackName
+    val defaultStyleName = stringResource(R.string.variation_style_default)
+    val styleName = pack?.starterStyle?.let { starterStyleTitle(it) }?.takeIf { it.isNotBlank() } ?: defaultStyleName
+    val selectedAltPos = alternativeIndices.indexOf(state.redesignSelectedIndex)
+    val variationNumber = (if (selectedAltPos >= 0) {
+        selectedAltPos
+    } else {
+        state.redesignSelectedIndex.coerceAtLeast(0)
+    }).plus(1).coerceIn(1, 3)
+    val generateMoreText = if (state.redesignGenerating) {
+        stringResource(R.string.variation_generating_more)
+    } else {
+        stringResource(R.string.variation_generate_more)
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { UniconTopBar(title = "Choose variation", onBack = onBack) }
+        topBar = {
+            DetailTopBar(
+                title = stringResource(R.string.variation_title),
+                onBack = onBack
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -613,66 +1529,198 @@ fun ChooseVariationScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "Keep candidates until you tap Apply selected.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    text = appName,
+                    style = UniconText.display42,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
-
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.height(340.dp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(238.dp)
+                        .clip(RoundedCornerShape(32.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    contentAlignment = Alignment.Center
                 ) {
-                    items(state.redesignCandidatePaths.size) { index ->
-                        val path = state.redesignCandidatePaths[index]
-                        val selected = index == state.redesignSelectedIndex
-                        Surface(
-                            shape = RoundedCornerShape(22.dp),
-                            color = if (selected) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainer
-                            },
-                            border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
-                            modifier = Modifier.clickable { onSelectIndex(index) }
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                IconBitmapTile(
-                                    imagePath = path,
-                                    label = icon?.appLabel ?: "Variant",
-                                    shape = pack?.shape ?: IconShape.CIRCLE,
-                                    size = 76.dp
-                                )
-                                Text(
-                                    text = if (index == 0) "Current" else "Variant $index",
-                                    style = MaterialTheme.typography.labelLarge
-                                )
-                            }
-                        }
+                    Box(modifier = Modifier.rotate(-5f)) {
+                        IconSampleArtwork(
+                            size = 178.dp,
+                            shape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            fallbackIcon = Icons.Rounded.PhotoCamera,
+                            iconSize = 84.dp,
+                            imagePath = selectedPath,
+                            label = appName
+                        )
                     }
                 }
-
-                TonalPillButton(
-                    text = if (state.redesignGenerating) "Generating more..." else "Generate more",
-                    onClick = onGenerateMore,
-                    enabled = !state.redesignGenerating,
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    icon = Icons.Rounded.Refresh
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    for (slot in 0 until 3) {
+                        val index = alternativeIndices.getOrNull(slot)
+                        val path = index?.let { candidatePaths.getOrNull(it) }.orEmpty()
+                        val slotShape: Shape = when (slot) {
+                            0 -> CircleShape
+                            1 -> ScallopedShape(lobes = 10, depthFraction = 0.14f)
+                            else -> RoundedCornerShape(17.dp)
+                        }
+                        val slotColor = if (slot == 1) {
+                            MaterialTheme.colorScheme.tertiaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.primaryContainer
+                        }
+                        IconSampleArtwork(
+                            size = 68.dp,
+                            shape = slotShape,
+                            containerColor = slotColor,
+                            fallbackIcon = Icons.Rounded.PhotoCamera,
+                            iconSize = 32.dp,
+                            imagePath = path,
+                            label = appName,
+                            modifier = Modifier.clickable(enabled = index != null) {
+                                if (index != null) onSelectIndex(index)
+                            }
+                        )
+                    }
+                }
+                Text(
+                    text = stringResource(R.string.variation_caption, variationNumber, 3, styleName),
+                    style = UniconText.body15,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
-            PrimaryPillButton(
-                text = "Apply selected",
-                onClick = onApplySelected,
-                modifier = Modifier.fillMaxWidth(),
-                icon = Icons.Rounded.Check
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                PrimaryActionButton(
+                    text = stringResource(R.string.variation_use_icon),
+                    onClick = onApplySelected,
+                    icon = Icons.Rounded.Check
+                )
+                SecondaryTextAction(
+                    text = generateMoreText,
+                    onClick = onGenerateMore,
+                    enabled = !state.redesignGenerating
+                )
+            }
+        }
+    }
+}
+
+private fun previewClipShape(shape: IconShape, size: Dp, cornerSoftness: Float): Shape {
+    return when (shape) {
+        IconShape.CIRCLE -> CircleShape
+        IconShape.SQUIRCLE -> RoundedCornerShape(size * (0.24f * (0.6f + 0.4f * cornerSoftness)))
+        IconShape.ROUNDED -> RoundedCornerShape(size * (0.20f * (0.6f + 0.4f * cornerSoftness)))
+        IconShape.CLOVER -> ScallopedShape(lobes = 4, depthFraction = 0.14f)
+    }
+}
+
+private fun shapeLabelRes(shape: IconShape): Int = when (shape) {
+    IconShape.CIRCLE -> R.string.batch_shape_circle
+    IconShape.SQUIRCLE -> R.string.batch_shape_squircle
+    IconShape.ROUNDED -> R.string.batch_shape_rounded
+    IconShape.CLOVER -> R.string.batch_shape_clover
+}
+
+@Composable
+private fun WallpaperPreviewCard(
+    dark: Boolean,
+    shape: IconShape,
+    glyphScale: Float,
+    cornerSoftness: Float,
+    label: String,
+    modifier: Modifier = Modifier
+) {
+    val cardColor = if (dark) DarkWallpaperColor else MaterialTheme.colorScheme.surfaceContainer
+    val textColor = if (dark) DarkWallpaperContent else MaterialTheme.colorScheme.onSurface
+    val glyphSize = (72f * glyphScale * 0.95f).coerceIn(20f, 52f).dp
+    Surface(
+        modifier = modifier.height(136.dp),
+        shape = RoundedCornerShape(28.dp),
+        color = cardColor
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            IconSampleArtwork(
+                size = 72.dp,
+                shape = previewClipShape(shape, 72.dp, cornerSoftness),
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                fallbackIcon = Icons.Rounded.PhotoCamera,
+                iconSize = glyphSize
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = label,
+                style = UniconText.body15Medium,
+                color = textColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun StyleSliderCard(
+    label: String,
+    valueText: String,
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    valueRange: ClosedFloatingPointRange<Float>,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(91.dp),
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = label,
+                    style = UniconText.body16Medium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = valueText,
+                    style = uniconStyle(20f, FontWeight.Normal, 1.2f, display = false),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            Slider(
+                value = value,
+                onValueChange = onValueChange,
+                valueRange = valueRange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                colors = SliderDefaults.colors(
+                    thumbColor = MaterialTheme.colorScheme.primary,
+                    activeTrackColor = MaterialTheme.colorScheme.primary,
+                    inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                )
             )
         }
     }
@@ -692,116 +1740,320 @@ fun BatchStyleScreen(
     var glyphScale by remember(pack?.id) { mutableFloatStateOf(pack?.glyphScale ?: 0.50f) }
     var cornerSoftness by remember(pack?.id) { mutableFloatStateOf(pack?.cornerSoftness ?: 1.0f) }
     var useWallpaperColors by remember(pack?.id) { mutableStateOf(pack?.useWallpaperColors ?: true) }
-    var darkBackdrop by remember { mutableStateOf(true) }
+    val iconCount = pack?.readyCount ?: 0
+    val shapeChoices = listOf(IconShape.CIRCLE, IconShape.SQUIRCLE, IconShape.ROUNDED)
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { UniconTopBar(title = "Batch style & contrast", onBack = onBack) }
+        topBar = {
+            AppTopBar(
+                title = stringResource(R.string.batch_title),
+                onBack = onBack,
+                trailing = {
+                    TopBarChip(
+                        text = stringResource(R.string.batch_icons_chip, iconCount),
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+            )
+        }
     ) { innerPadding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            item {
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = if (darkBackdrop) Color(0xFF190826) else Color(0xFFFCF6FF),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier.fillMaxWidth()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    WallpaperPreviewCard(
+                        dark = false,
+                        shape = shape,
+                        glyphScale = glyphScale,
+                        cornerSoftness = cornerSoftness,
+                        label = stringResource(R.string.batch_light_wallpaper),
+                        modifier = Modifier.weight(1f)
+                    )
+                    WallpaperPreviewCard(
+                        dark = true,
+                        shape = shape,
+                        glyphScale = glyphScale,
+                        cornerSoftness = cornerSoftness,
+                        label = stringResource(R.string.batch_dark_wallpaper),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(74.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Palette,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp)
+                    )
                     Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = if (darkBackdrop) "Dark wallpaper contrast" else "Light wallpaper contrast",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = if (darkBackdrop) Color(0xFFF6EAFF) else Color(0xFF1E0A2B)
+                        Text(
+                            text = stringResource(R.string.batch_wallpaper_colors),
+                            style = UniconText.title17,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = stringResource(R.string.batch_wallpaper_colors_subtitle),
+                            style = UniconText.body15,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .clickable { useWallpaperColors = !useWallpaperColors },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (useWallpaperColors) {
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(24.dp)
                             )
-                            TextButton(onClick = { darkBackdrop = !darkBackdrop }) {
-                                Text(if (darkBackdrop) "Switch to light" else "Switch to dark")
-                            }
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
+                                modifier = Modifier.size(24.dp)
+                            )
                         }
+                    }
+                }
+
+                Text(
+                    text = stringResource(R.string.batch_icon_shape),
+                    style = UniconText.title17,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    shapeChoices.forEach { option ->
+                        val selected = shape == option
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly
+                            modifier = Modifier
+                                .height(40.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (selected) MaterialTheme.colorScheme.primaryContainer
+                                    else MaterialTheme.colorScheme.surface
+                                )
+                                .border(
+                                    width = 1.dp,
+                                    color = MaterialTheme.colorScheme.outlineVariant,
+                                    shape = CircleShape
+                                )
+                                .clickable { shape = option }
+                                .padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            (pack?.icons?.take(4) ?: emptyList()).forEach { icon ->
-                                IconBitmapTile(
-                                    imagePath = icon.imagePath,
-                                    label = icon.appLabel,
-                                    shape = shape,
-                                    size = 58.dp
+                            if (selected) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(18.dp)
                                 )
                             }
+                            Text(
+                                text = stringResource(shapeLabelRes(option)),
+                                style = UniconText.body13Medium,
+                                color = if (selected) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                                maxLines = 1
+                            )
                         }
                     }
                 }
-            }
 
-            item {
-                Text("Shape mask", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.height(6.dp))
-                val shapes = IconShape.entries
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    shapes.forEachIndexed { idx, s ->
-                        SegmentedButton(
-                            selected = shape == s,
-                            onClick = { shape = s },
-                            shape = SegmentedButtonDefaults.itemShape(index = idx, count = shapes.size)
-                        ) {
-                            Text(s.label, maxLines = 1)
-                        }
-                    }
-                }
-            }
-
-            item {
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Glyph size (${(glyphScale * 100).roundToInt()}%)", style = MaterialTheme.typography.titleSmall)
-                        Slider(
-                            value = glyphScale,
-                            onValueChange = { glyphScale = it },
-                            valueRange = 0.35f..0.95f
-                        )
-                        Text("Corner softness (${(cornerSoftness * 100).roundToInt()}%)", style = MaterialTheme.typography.titleSmall)
-                        Slider(
-                            value = cornerSoftness,
-                            onValueChange = { cornerSoftness = it },
-                            valueRange = 0f..1f
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("Tint with WallpaperColors", style = MaterialTheme.typography.titleSmall)
-                            Switch(checked = useWallpaperColors, onCheckedChange = { useWallpaperColors = it })
-                        }
-                    }
-                }
-            }
-
-            item {
-                PrimaryPillButton(
-                    text = "Apply to all ${pack?.readyCount ?: 0} icons",
-                    onClick = { onApplyToAll(shape, glyphScale, cornerSoftness, useWallpaperColors) },
-                    modifier = Modifier.fillMaxWidth(),
-                    icon = Icons.Rounded.Check
+                StyleSliderCard(
+                    label = stringResource(R.string.batch_glyph_size),
+                    valueText = stringResource(R.string.batch_percent, (glyphScale * 100f).roundToInt()),
+                    value = glyphScale,
+                    onValueChange = { glyphScale = it },
+                    valueRange = 0.35f..0.95f
                 )
+                StyleSliderCard(
+                    label = stringResource(R.string.batch_corner_softness),
+                    valueText = stringResource(R.string.batch_percent, (cornerSoftness * 100f).roundToInt()),
+                    value = cornerSoftness,
+                    onValueChange = { cornerSoftness = it },
+                    valueRange = 0f..1f
+                )
+            }
+
+            PrimaryActionButton(
+                text = stringResource(R.string.batch_apply_to, iconCount),
+                onClick = { onApplyToAll(shape, glyphScale, cornerSoftness, useWallpaperColors) },
+                icon = Icons.Rounded.Check
+            )
+        }
+    }
+}
+
+private fun appGlyph(app: InstalledAppInfo): ImageVector {
+    val pkg = app.packageName.lowercase()
+    return when {
+        pkg.contains("notion") -> Icons.Rounded.Description
+        pkg.contains("discord") -> Icons.Rounded.Podcasts
+        pkg.contains("amazon") || pkg.contains("shop") -> Icons.Rounded.ShoppingBag
+        pkg.contains("spotify") -> Icons.Rounded.MusicNote
+        pkg.contains("whatsapp") || pkg.contains("messag") || pkg.contains("telegram") ||
+            pkg.contains("instagram") || pkg.contains("discord") -> Icons.Rounded.ChatBubble
+        pkg.contains("camera") -> Icons.Rounded.PhotoCamera
+        pkg.contains("dialer") || pkg.contains("phone") -> Icons.Rounded.Call
+        pkg.contains("maps") -> Icons.Rounded.Map
+        pkg.contains("gmail") || pkg.contains("mail") -> Icons.Rounded.Mail
+        pkg.contains("chrome") || pkg.contains("browser") -> Icons.Rounded.Language
+        pkg.contains("music") -> Icons.Rounded.MusicNote
+        pkg.contains("photo") -> Icons.Rounded.PhotoLibrary
+        app.category == "Google" -> Icons.Rounded.Language
+        app.category == "Social" -> Icons.Rounded.ChatBubble
+        app.category == "System" -> Icons.Rounded.Settings
+        else -> Icons.Rounded.Description
+    }
+}
+
+@Composable
+private fun InstalledAppRow(
+    app: InstalledAppInfo,
+    checked: Boolean,
+    onToggle: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(72.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .then(if (!app.isThemed) Modifier.clickable(onClick = onToggle) else Modifier)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = appGlyph(app),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = app.label,
+                style = uniconStyle(18f, FontWeight.Bold, 1.1f),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = app.packageName,
+                style = uniconStyle(12f, FontWeight.Normal, 1.2f, display = false),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        if (app.isThemed) {
+            Box(
+                modifier = Modifier
+                    .height(23.dp)
+                    .clip(CircleShape)
+                    .background(LocalUniconColors.current.successContainer)
+                    .padding(horizontal = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = stringResource(R.string.apps_themed_pill),
+                    style = uniconStyle(12f, FontWeight.Bold, 1.25f),
+                    color = LocalUniconColors.current.onSuccessContainer
+                )
+            }
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onToggle),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(18.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(
+                            if (checked) MaterialTheme.colorScheme.primary else Color.Transparent
+                        )
+                        .border(
+                            width = 2.dp,
+                            color = if (checked) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            shape = RoundedCornerShape(2.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (checked) {
+                        Icon(
+                            imageVector = Icons.Rounded.Check,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                }
             }
         }
     }
@@ -816,10 +2068,14 @@ fun InstalledAppsScreen(
     onBack: () -> Unit,
     onSearchChange: (String) -> Unit,
     onToggleApp: (String) -> Unit,
-    onGenerateSelected: () -> Unit
+    onGenerateSelected: () -> Unit,
+    onRefresh: () -> Unit = {}
 ) {
-    var filterTab by remember { mutableStateOf("All") }
-    val tabs = listOf("Unthemed", "All", "Themed")
+    var filterTab by remember { mutableStateOf("Unthemed") }
+    val unthemedCount = state.installedApps.count { !it.isThemed }
+    val themedCount = state.installedApps.count { it.isThemed }
+    val allCount = state.installedApps.size
+    val selectedCount = state.draft.selectedPackages.size
     val query = state.appsSearchQuery.trim()
     val filteredApps = state.installedApps.filter { app ->
         val matchesTab = when (filterTab) {
@@ -832,98 +2088,168 @@ fun InstalledAppsScreen(
             app.packageName.contains(query, ignoreCase = true)
         matchesTab && matchesQuery
     }
+    val filterChips = listOf(
+        "Unthemed" to stringResource(R.string.apps_filter_unthemed, unthemedCount),
+        "All" to stringResource(R.string.apps_filter_all, allCount),
+        "Themed" to stringResource(R.string.apps_filter_themed, themedCount)
+    )
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { UniconTopBar(title = "Installed apps", onBack = onBack) }
+        topBar = {
+            AppTopBar(
+                title = stringResource(R.string.apps_title),
+                onBack = onBack,
+                trailing = {
+                    CircleIconButton(
+                        icon = Icons.Rounded.Refresh,
+                        onClick = onRefresh,
+                        contentDescription = stringResource(R.string.cd_refresh_apps),
+                        size = 40.dp,
+                        iconSize = 20.dp,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                OutlinedTextField(
-                    value = state.appsSearchQuery,
-                    onValueChange = onSearchChange,
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
+                Surface(
                     shape = CircleShape,
-                    placeholder = { Text("Search installed apps") },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (state.appsSearchQuery.isNotEmpty()) {
-                            IconButton(onClick = { onSearchChange("") }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Clear")
-                            }
-                        }
-                    }
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    tabs.forEach { tab ->
-                        FilterChip(
-                            selected = filterTab == tab,
-                            onClick = { filterTab = tab },
-                            label = { Text(tab) }
-                        )
-                    }
-                }
-            }
-
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                items(filteredApps.size) { index ->
-                    val app = filteredApps[index]
-                    val checked = app.packageName in state.draft.selectedPackages
-                    ClusterCard(
-                        index = index,
-                        count = filteredApps.size,
-                        onClick = { onToggleApp(app.packageName) }
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
+                        Icon(
+                            imageVector = Icons.Rounded.Search,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Box(
+                            modifier = Modifier.weight(1f),
+                            contentAlignment = Alignment.CenterStart
                         ) {
-                            Checkbox(checked = checked, onCheckedChange = { onToggleApp(app.packageName) })
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(app.label, style = MaterialTheme.typography.titleMedium)
+                            if (state.appsSearchQuery.isEmpty()) {
                                 Text(
-                                    text = "${app.category} · ${app.packageName}",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    text = stringResource(R.string.apps_search_placeholder),
+                                    style = UniconText.body16,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
-                            if (app.isThemed) {
-                                StatusPill(
-                                    text = "Themed",
-                                    containerColor = LocalUniconColors.current.successContainer,
-                                    contentColor = LocalUniconColors.current.onSuccessContainer
+                            BasicTextField(
+                                value = state.appsSearchQuery,
+                                onValueChange = onSearchChange,
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                textStyle = UniconText.body16.copy(
+                                    color = MaterialTheme.colorScheme.onSurface
+                                ),
+                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary)
+                            )
+                        }
+                        if (state.appsSearchQuery.isNotEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
+                                    .clickable { onSearchChange("") },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = stringResource(R.string.apps_clear_search),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
                         }
                     }
                 }
-            }
 
-            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-                Box(modifier = Modifier.padding(16.dp)) {
-                    PrimaryPillButton(
-                        text = "Generate ${state.draft.selectedPackages.size} icons",
-                        onClick = onGenerateSelected,
-                        enabled = state.draft.selectedPackages.isNotEmpty(),
-                        modifier = Modifier.fillMaxWidth(),
-                        icon = Icons.Rounded.AutoAwesome
-                    )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    filterChips.forEach { (key, label) ->
+                        FilterPill(
+                            label = label,
+                            selected = filterTab == key,
+                            onClick = { filterTab = key },
+                            height = 29.dp
+                        )
+                    }
+                }
+
+                if (filteredApps.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.apps_empty),
+                            style = UniconText.body15,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .clip(RoundedCornerShape(26.dp)),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        items(filteredApps, key = { it.packageName }) { app ->
+                            InstalledAppRow(
+                                app = app,
+                                checked = app.packageName in state.draft.selectedPackages,
+                                onToggle = { onToggleApp(app.packageName) }
+                            )
+                        }
+                    }
                 }
             }
+
+            Spacer(Modifier.height(12.dp))
+
+            BoldPillButton(
+                text = stringResource(R.string.apps_generate_selected, selectedCount),
+                onClick = onGenerateSelected,
+                modifier = Modifier.fillMaxWidth(),
+                height = 58.dp,
+                enabled = selectedCount > 0,
+                icon = Icons.Rounded.AutoAwesome,
+                iconSize = 20.dp,
+                iconGap = 8.dp
+            )
         }
     }
 }
@@ -941,111 +2267,108 @@ fun PackOptionsScreen(
     onDelete: () -> Unit
 ) {
     val pack = state.currentPack
-    var showRenameDialog by remember { mutableStateOf(false) }
+    var nameText by remember(pack?.name) { mutableStateOf(pack?.name.orEmpty()) }
     var showDeleteDialog by remember { mutableStateOf(false) }
-    var renameText by remember(pack?.name) { mutableStateOf(pack?.name.orEmpty()) }
+    val defaultPackName = stringResource(R.string.options_default_pack)
+    val displayPackName = pack?.name?.takeIf { it.isNotBlank() } ?: defaultPackName
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { UniconTopBar(title = "Pack options", onBack = onBack) }
+        topBar = {
+            DetailTopBar(
+                title = stringResource(R.string.options_title),
+                onBack = onBack
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            if (pack != null) {
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth()
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(pack.name, style = MaterialTheme.typography.headlineSmall)
-                        Text(
-                            "${pack.readyCount} icons · ${pack.shape.label}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    IconSampleArtwork(
+                        size = 82.dp,
+                        shape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        fallbackIcon = Icons.Rounded.PhotoCamera,
+                        iconSize = 39.dp
+                    )
+                    IconSampleArtwork(
+                        size = 70.dp,
+                        shape = CircleShape,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        fallbackIcon = Icons.Rounded.Call,
+                        iconSize = 33.dp
+                    )
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ClusteredActionRow(
-                        title = "Rename pack",
-                        subtitle = pack.name,
-                        leadingIcon = Icons.Rounded.Edit,
-                        index = 0,
-                        count = 3,
-                        onClick = {
-                            renameText = pack.name
-                            showRenameDialog = true
-                        }
-                    )
-                    ClusteredActionRow(
-                        title = "Duplicate pack",
-                        subtitle = "Create a local copy with all icons",
+                UniconField(
+                    label = stringResource(R.string.options_name_label),
+                    value = nameText,
+                    onValueChange = { nameText = it },
+                    minHeight = 77.dp
+                )
+
+                GroupedSettings {
+                    GroupedSettingRow(
+                        title = stringResource(R.string.options_duplicate_title),
+                        subtitle = stringResource(R.string.options_duplicate_subtitle),
                         leadingIcon = Icons.Rounded.ContentCopy,
-                        index = 1,
-                        count = 3,
                         onClick = onDuplicate
                     )
-                    ClusteredActionRow(
-                        title = "Export or apply pack",
-                        subtitle = "Launchers, pinned shortcuts, or .zip archive",
-                        leadingIcon = Icons.Rounded.Download,
-                        index = 2,
-                        count = 3,
+                    GroupedSettingRow(
+                        title = stringResource(R.string.options_export_title),
+                        subtitle = stringResource(R.string.options_export_subtitle),
+                        leadingIcon = Icons.Rounded.IosShare,
                         onClick = onExport
                     )
+                    GroupedSettingRow(
+                        title = stringResource(R.string.options_delete_title),
+                        subtitle = stringResource(R.string.options_delete_subtitle),
+                        leadingIcon = Icons.Rounded.Delete,
+                        onClick = { showDeleteDialog = true }
+                    )
                 }
+            }
 
-                Spacer(Modifier.height(8.dp))
-                OutlinedPillButton(
-                    text = "Delete pack",
-                    onClick = { showDeleteDialog = true },
-                    modifier = Modifier.fillMaxWidth(),
-                    icon = Icons.Rounded.DeleteOutline
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                PrimaryActionButton(
+                    text = stringResource(R.string.options_save_name),
+                    onClick = {
+                        if (onRename(nameText)) onBack()
+                    },
+                    enabled = nameText.isNotBlank(),
+                    icon = Icons.Rounded.Check
+                )
+                SecondaryTextAction(
+                    text = stringResource(R.string.options_cancel),
+                    onClick = onBack
                 )
             }
         }
     }
 
-    if (showRenameDialog) {
-        AlertDialog(
-            onDismissRequest = { showRenameDialog = false },
-            title = { Text("Rename pack") },
-            text = {
-                OutlinedTextField(
-                    value = renameText,
-                    onValueChange = { renameText = it },
-                    singleLine = true,
-                    label = { Text("Pack name") }
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        if (onRename(renameText)) showRenameDialog = false
-                    },
-                    enabled = renameText.isNotBlank()
-                ) {
-                    Text("Save")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showRenameDialog = false }) { Text("Cancel") }
-            }
-        )
-    }
-
-    if (showDeleteDialog && pack != null) {
+    if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete ${pack.name}?") },
-            text = { Text("This permanently deletes all ${pack.readyCount} icons in this pack from your device.") },
+            title = {
+                Text(stringResource(R.string.options_delete_dialog_title, displayPackName))
+            },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.options_delete_dialog_body,
+                        pack?.icons?.size ?: 0
+                    )
+                )
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1053,11 +2376,16 @@ fun PackOptionsScreen(
                         onDelete()
                     }
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(
+                        text = stringResource(R.string.options_delete_confirm),
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text(stringResource(R.string.options_cancel))
+                }
             }
         )
     }

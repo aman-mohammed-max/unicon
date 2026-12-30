@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 03 AI Connection -->
+    <string name="provider_ai_connection_title">AI Connection</string>
+    <string name="provider_badge_open_source">Open Source</string>
+    <string name="provider_headline_ai">AI providers</string>
+    <string name="provider_default_chatgpt">ChatGPT</string>
+    <string name="provider_status_connected_active">Connected · Active provider</string>
+    <string name="provider_status_setup_needed">Setup needed · Not connected</string>
+    <string name="provider_row_image_model_title">Image model</string>
+    <string name="provider_row_image_model_subtitle">Review model and capabilities</string>
+    <string name="provider_row_change_provider_title">Change provider</string>
+    <string name="provider_row_change_provider_subtitle">Account or API key</string>
+    <string name="provider_pref_auto_describe">Auto-describe</string>
+    <string name="provider_pref_wallpaper_colors">Wallpaper colors</string>
+    <string name="provider_action_continue_chatgpt">Continue with ChatGPT</string>
+    <string name="provider_action_manage_connection">Manage connection</string>
+
+    <!-- 24 Connection paused -->
+    <string name="provider_paused_title">Connection paused</string>
+    <string name="provider_paused_headline">Preview paused</string>
+    <string name="provider_paused_body">Your provider could not finish the request. Your prompt and selected skills are saved.</string>
+    <string name="provider_row_ai_provider_title">AI provider</string>
+    <string name="provider_row_ai_provider_subtitle">Check the connection or switch provider</string>
+    <string name="provider_action_try_preview_again">Try preview again</string>
+    <string name="provider_action_return_to_draft">Return to draft</string>
+
+    <!-- 33 Choose provider -->
+    <string name="provider_choose_title">Choose provider</string>
+    <string name="provider_choose_headline">Connect an AI</string>
+    <string name="provider_choose_subtitle">Choose the service that will generate your icons.</string>
+    <string name="provider_chatgpt_subtitle">Connected account</string>
+    <string name="provider_action_continue">Continue</string>
+    <string name="provider_action_cancel">Cancel</string>
+
+    <!-- 34 Provider setup -->
+    <string name="provider_setup_title">Provider setup</string>
+    <string name="provider_setup_headline">Connect %1$s</string>
+    <string name="provider_field_api_key">API key</string>
+    <string name="provider_field_api_key_placeholder">Enter API key</string>
+    <string name="provider_field_image_model">Image model</string>
+    <string name="provider_field_image_model_placeholder">Choose an image-capable model</string>
+    <string name="provider_field_endpoint">Endpoint URL</string>
+    <string name="provider_field_endpoint_placeholder">https://api.example.com/v1</string>
+    <string name="provider_field_text_model">Prompt assist model</string>
+    <string name="provider_field_text_model_placeholder">Choose a text model</string>
+    <string name="provider_setup_body">Test access before using this provider for your pack.</string>
+    <string name="provider_setup_anthropic_note">Anthropic provides prompt assistance only. Icon previews require an image-capable provider such as OpenAI, Gemini, or a custom endpoint.</string>
+    <string name="provider_row_connection_test_title">Connection test</string>
+    <string name="provider_row_connection_test_ready">Ready to test</string>
+    <string name="provider_row_connection_test_testing">Testing connection…</string>
+    <string name="provider_row_connection_test_failed">Connection failed</string>
+    <string name="provider_action_test_connection">Test connection</string>
+    <string name="provider_action_testing_connection">Testing connection…</string>
+
+    <!-- 35 Connection verified -->
+    <string name="provider_verified_title">Connection verified</string>
+    <string name="provider_verified_headline">%1$s is ready</string>
+    <string name="provider_verified_default_body">Image model and credentials verified.</string>
+    <string name="provider_row_image_generation_title">Image generation</string>
+    <string name="provider_row_prompt_assistance_title">Prompt assistance</string>
+    <string name="provider_state_available">Available</string>
+    <string name="provider_state_unavailable">Unavailable</string>
+    <string name="provider_state_unavailable_text_only">Unavailable (text-only)</string>
+    <string name="provider_action_use_provider">Use provider</string>
+    <string name="provider_action_back_to_setup">Back to setup</string>
+
+    <!-- 36 Manage provider -->
+    <string name="provider_manage_title">Manage provider</string>
+    <string name="provider_manage_connected_account">Connected account</string>
+    <string name="provider_manage_no_active_headline">No provider</string>
+    <string name="provider_manage_no_active_subtitle">Connect an AI provider to generate icons.</string>
+    <string name="provider_row_image_model_manage_subtitle">Review available models</string>
+    <string name="provider_row_switch_provider_title">Switch provider</string>
+    <string name="provider_row_switch_provider_subtitle">Choose another account or API</string>
+    <string name="provider_row_disconnect_title">Disconnect</string>
+    <string name="provider_row_disconnect_subtitle">Confirm before removing this connection</string>
+    <string name="provider_manage_footnote">Packs and drafts stay on this device.</string>
+    <string name="provider_action_done">Done</string>
+    <string name="provider_disconnect_confirm_title">Disconnect %1$s?</string>
+    <string name="provider_disconnect_confirm_body">Your encrypted API key will be removed from this device. Existing icon packs remain untouched.</string>
+    <string name="provider_action_disconnect">Disconnect</string>
+</resources>

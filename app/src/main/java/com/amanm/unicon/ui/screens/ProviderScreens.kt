@@ -1,37 +1,39 @@
 package com.amanm.unicon.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.Chat
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.Hub
-import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material.icons.rounded.LinkOff
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,20 +43,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.amanm.unicon.R
 import com.amanm.unicon.data.model.AiProviderKind
 import com.amanm.unicon.ui.UniconUiState
-import com.amanm.unicon.ui.components.ClusterCard
-import com.amanm.unicon.ui.components.ClusteredActionRow
-import com.amanm.unicon.ui.components.OutlinedPillButton
-import com.amanm.unicon.ui.components.PrimaryPillButton
+import com.amanm.unicon.ui.components.AppTopBar
+import com.amanm.unicon.ui.components.DetailTopBar
+import com.amanm.unicon.ui.components.GroupedSettingRow
+import com.amanm.unicon.ui.components.GroupedSettings
+import com.amanm.unicon.ui.components.PrimaryActionButton
 import com.amanm.unicon.ui.components.ScallopedEmblem
-import com.amanm.unicon.ui.components.StatusPill
-import com.amanm.unicon.ui.components.TonalPillButton
-import com.amanm.unicon.ui.components.UniconTopBar
-import com.amanm.unicon.ui.theme.LocalUniconColors
+import com.amanm.unicon.ui.components.SecondaryTextAction
+import com.amanm.unicon.ui.components.SelectionControl
+import com.amanm.unicon.ui.components.TopBarChip
+import com.amanm.unicon.ui.components.UniconChevron
+import com.amanm.unicon.ui.components.UniconField
+import com.amanm.unicon.ui.theme.UniconText
 
 /**
  * Screen 03 — AI Connection
@@ -72,159 +82,166 @@ fun AiConnectionScreen(
     val active = state.activeProvider
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { UniconTopBar(title = "AI connection", onBack = onBack) }
+        topBar = {
+            AppTopBar(
+                title = stringResource(R.string.provider_ai_connection_title),
+                onBack = onBack,
+                trailing = {
+                    TopBarChip(
+                        text = stringResource(R.string.provider_badge_open_source),
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                    )
+                }
+            )
+        }
     ) { innerPadding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.provider_headline_ai),
+                    style = UniconText.display42,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
                 Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = if (active != null && active.isConnected) {
-                        LocalUniconColors.current.successContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainer
-                    },
+                    shape = RoundedCornerShape(28.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
-                        modifier = Modifier.padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = active?.displayName ?: "No AI provider connected",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            StatusPill(
-                                text = if (active?.isConnected == true) "Connected" else "Setup needed",
-                                containerColor = if (active?.isConnected == true) {
-                                    LocalUniconColors.current.success
-                                } else {
-                                    MaterialTheme.colorScheme.secondaryContainer
-                                },
-                                contentColor = if (active?.isConnected == true) {
-                                    MaterialTheme.colorScheme.onPrimary
-                                } else {
-                                    MaterialTheme.colorScheme.onSecondaryContainer
-                                }
-                            )
-                        }
+                        ScallopedEmblem(
+                            icon = Icons.Rounded.AutoAwesome,
+                            size = 64.dp,
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        )
+                        Text(
+                            text = active?.let { providerKindName(it.kind) }
+                                ?: stringResource(R.string.provider_default_chatgpt),
+                            style = UniconText.title28,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                         Text(
                             text = if (active?.isConnected == true) {
-                                val caps = buildList {
-                                    if (active.supportsImages) add("Image generation (${active.imageModel})")
-                                    if (active.supportsText) add("Prompt assist")
-                                }.joinToString(" · ")
-                                caps
+                                stringResource(R.string.provider_status_connected_active)
                             } else {
-                                "Connect an AI provider to preview 6 icons, generate packs, or assist prompts."
+                                stringResource(R.string.provider_status_setup_needed)
                             },
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = UniconText.body15,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        if (active?.isConnected == true) {
-                            TonalPillButton(
-                                text = "Manage provider",
-                                onClick = onManageProvider,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
                     }
                 }
-            }
 
-            item {
-                Text(
-                    text = "Connect provider",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ClusteredActionRow(
-                        title = "Continue with ChatGPT / OpenAI token",
-                        subtitle = "Sign in or paste an OpenAI token in the secure setup screen",
-                        leadingIcon = Icons.Rounded.AutoAwesome,
-                        index = 0,
-                        count = 2,
-                        onClick = onConnectAccount
+                GroupedSettings {
+                    GroupedSettingRow(
+                        title = stringResource(R.string.provider_row_image_model_title),
+                        subtitle = stringResource(R.string.provider_row_image_model_subtitle),
+                        leadingIcon = Icons.Rounded.PhotoCamera,
+                        onClick = onManageProvider
                     )
-                    ClusteredActionRow(
-                        title = "Use another AI provider",
-                        subtitle = "OpenAI, Gemini, Anthropic (prompt assist), or custom endpoint",
-                        leadingIcon = Icons.Rounded.Key,
-                        index = 1,
-                        count = 2,
+                    GroupedSettingRow(
+                        title = stringResource(R.string.provider_row_change_provider_title),
+                        subtitle = stringResource(R.string.provider_row_change_provider_subtitle),
+                        leadingIcon = Icons.Rounded.Sync,
                         onClick = onChooseApiProvider
                     )
                 }
-            }
 
-            item {
-                Text(
-                    text = "On-device & prompt helpers",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ClusterCard(index = 0, count = 2) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                                Text("Auto-Describe style prompts", style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    "Use connected text models or local phrasing assistance",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Switch(
-                                checked = state.settings.autoDescribeEnabled,
-                                onCheckedChange = onToggleAutoDescribe
-                            )
-                        }
-                    }
-                    ClusterCard(index = 1, count = 2) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                                Text("Wallpaper color extraction", style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    "Read Material You WallpaperColors locally on Android",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Switch(
-                                checked = state.settings.wallpaperColorsEnabled,
-                                onCheckedChange = onToggleWallpaperColors
-                            )
-                        }
-                    }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    ProviderPreferenceChip(
+                        text = stringResource(R.string.provider_pref_auto_describe),
+                        checked = state.settings.autoDescribeEnabled,
+                        onCheckedChange = onToggleAutoDescribe
+                    )
+                    ProviderPreferenceChip(
+                        text = stringResource(R.string.provider_pref_wallpaper_colors),
+                        checked = state.settings.wallpaperColorsEnabled,
+                        onCheckedChange = onToggleWallpaperColors
+                    )
                 }
             }
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                PrimaryActionButton(
+                    text = stringResource(R.string.provider_action_continue_chatgpt),
+                    onClick = onConnectAccount,
+                    icon = Icons.AutoMirrored.Rounded.ArrowForward
+                )
+                SecondaryTextAction(
+                    text = stringResource(R.string.provider_action_manage_connection),
+                    onClick = onManageProvider
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun ProviderPreferenceChip(
+    text: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    val containerColor = if (checked) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainer
+    }
+    val contentColor = if (checked) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Row(
+        modifier = Modifier
+            .height(40.dp)
+            .clip(CircleShape)
+            .background(containerColor)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+            .toggleable(
+                value = checked,
+                role = Role.Checkbox,
+                onValueChange = onCheckedChange
+            )
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.Check,
+            contentDescription = null,
+            tint = if (checked) contentColor else Color.Transparent,
+            modifier = Modifier.size(18.dp)
+        )
+        Text(
+            text = text,
+            style = UniconText.body15Medium,
+            color = contentColor
+        )
     }
 }
 
@@ -237,43 +254,99 @@ fun ChooseProviderScreen(
     onSelectProvider: (AiProviderKind) -> Unit
 ) {
     val options = listOf(
+        AiProviderKind.CHATGPT,
         AiProviderKind.OPENAI,
         AiProviderKind.GEMINI,
         AiProviderKind.ANTHROPIC,
         AiProviderKind.CUSTOM
     )
+    var selected by remember { mutableStateOf(AiProviderKind.CHATGPT) }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { UniconTopBar(title = "Choose a provider", onBack = onBack) }
+        topBar = {
+            DetailTopBar(
+                title = stringResource(R.string.provider_choose_title),
+                onBack = onBack
+            )
+        }
     ) { innerPadding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 Text(
-                    text = "Keys are encrypted on-device with AndroidKeyStore and never included in backups.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 10.dp)
+                    text = stringResource(R.string.provider_choose_headline),
+                    style = UniconText.display38,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
+                Text(
+                    text = stringResource(R.string.provider_choose_subtitle),
+                    style = UniconText.body15,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                GroupedSettings {
+                    options.forEach { kind ->
+                        val isSelected = kind == selected
+                        GroupedSettingRow(
+                            title = providerKindName(kind),
+                            subtitle = providerOptionSubtitle(kind),
+                            leadingIcon = providerOptionIcon(kind),
+                            onClick = { selected = kind },
+                            trailing = {
+                                if (isSelected) {
+                                    SelectionControl(selected = true)
+                                } else {
+                                    UniconChevron()
+                                }
+                            }
+                        )
+                    }
+                }
             }
-            items(options.size) { index ->
-                val kind = options[index]
-                ClusteredActionRow(
-                    title = kind.displayName,
-                    subtitle = kind.subtitle,
-                    leadingIcon = if (kind == AiProviderKind.CUSTOM) Icons.Rounded.Hub else Icons.Rounded.Key,
-                    index = index,
-                    count = options.size,
-                    onClick = { onSelectProvider(kind) }
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                PrimaryActionButton(
+                    text = stringResource(R.string.provider_action_continue),
+                    onClick = { onSelectProvider(selected) },
+                    icon = Icons.AutoMirrored.Rounded.ArrowForward
+                )
+                SecondaryTextAction(
+                    text = stringResource(R.string.provider_action_cancel),
+                    onClick = onBack
                 )
             }
         }
     }
+}
+
+@Composable
+private fun providerOptionSubtitle(kind: AiProviderKind): String =
+    if (kind == AiProviderKind.CHATGPT) {
+        stringResource(R.string.provider_chatgpt_subtitle)
+    } else {
+        providerKindSubtitle(kind)
+    }
+
+private fun providerOptionIcon(kind: AiProviderKind): ImageVector = when (kind) {
+    AiProviderKind.CHATGPT -> Icons.Rounded.Chat
+    AiProviderKind.OPENAI -> Icons.Rounded.AutoAwesome
+    AiProviderKind.GEMINI -> Icons.Rounded.Category
+    AiProviderKind.ANTHROPIC -> Icons.Rounded.Edit
+    AiProviderKind.CUSTOM -> Icons.Rounded.Link
 }
 
 /**
@@ -288,99 +361,133 @@ fun ProviderSetupScreen(
     onCancel: () -> Unit
 ) {
     val kind = state.selectedSetupKind
-    var showSecret by remember { mutableStateOf(false) }
+    val connectionTestSubtitle = when {
+        state.setupTesting -> stringResource(R.string.provider_row_connection_test_testing)
+        !state.setupError.isNullOrBlank() -> stringResource(R.string.provider_row_connection_test_failed)
+        else -> stringResource(R.string.provider_row_connection_test_ready)
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { UniconTopBar(title = "${kind.displayName} setup", onBack = onBack) }
+        topBar = {
+            DetailTopBar(
+                title = stringResource(R.string.provider_setup_title),
+                onBack = onBack
+            )
+        }
     ) { innerPadding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            if (!kind.supportsImageGeneration) {
-                item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.provider_setup_headline, providerKindName(kind)),
+                    style = UniconText.display38,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                UniconField(
+                    label = stringResource(R.string.provider_field_api_key),
+                    value = state.setupSecretInput,
+                    onValueChange = {
+                        onFieldChange(
+                            it,
+                            state.setupBaseUrlInput,
+                            state.setupTextModelInput,
+                            state.setupImageModelInput
+                        )
+                    },
+                    placeholder = stringResource(R.string.provider_field_api_key_placeholder),
+                    visualTransformation = PasswordVisualTransformation()
+                )
+
+                if (kind == AiProviderKind.CUSTOM) {
+                    UniconField(
+                        label = stringResource(R.string.provider_field_endpoint),
+                        value = state.setupBaseUrlInput,
+                        onValueChange = {
+                            onFieldChange(
+                                state.setupSecretInput,
+                                it,
+                                state.setupTextModelInput,
+                                state.setupImageModelInput
+                            )
+                        },
+                        placeholder = stringResource(R.string.provider_field_endpoint_placeholder)
+                    )
+                }
+
+                if (kind.supportsImageGeneration) {
+                    UniconField(
+                        label = stringResource(R.string.provider_field_image_model),
+                        value = state.setupImageModelInput,
+                        onValueChange = {
+                            onFieldChange(
+                                state.setupSecretInput,
+                                state.setupBaseUrlInput,
+                                state.setupTextModelInput,
+                                it
+                            )
+                        },
+                        placeholder = stringResource(R.string.provider_field_image_model_placeholder)
+                    )
+                } else {
+                    UniconField(
+                        label = stringResource(R.string.provider_field_text_model),
+                        value = state.setupTextModelInput,
+                        onValueChange = {
+                            onFieldChange(
+                                state.setupSecretInput,
+                                state.setupBaseUrlInput,
+                                it,
+                                state.setupImageModelInput
+                            )
+                        },
+                        placeholder = stringResource(R.string.provider_field_text_model_placeholder)
+                    )
+                }
+
+                Text(
+                    text = stringResource(R.string.provider_setup_body),
+                    style = UniconText.body15,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                if (!kind.supportsImageGeneration) {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.tertiaryContainer,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "Anthropic provides text prompt assistance only. Generating icon previews requires an image-capable provider such as OpenAI, Gemini, or a compatible endpoint.",
-                            style = MaterialTheme.typography.bodySmall,
+                            text = stringResource(R.string.provider_setup_anthropic_note),
+                            style = UniconText.body15,
                             color = MaterialTheme.colorScheme.onTertiaryContainer,
                             modifier = Modifier.padding(14.dp)
                         )
                     }
                 }
-            }
 
-            item {
-                OutlinedTextField(
-                    value = state.setupSecretInput,
-                    onValueChange = {
-                        onFieldChange(it, state.setupBaseUrlInput, state.setupTextModelInput, state.setupImageModelInput)
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(if (kind == AiProviderKind.CHATGPT) "Access token or API key" else "API key") },
-                    singleLine = true,
-                    visualTransformation = if (showSecret) VisualTransformation.None else PasswordVisualTransformation(),
-                    trailingIcon = {
-                        IconButton(onClick = { showSecret = !showSecret }) {
-                            Icon(
-                                imageVector = if (showSecret) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                contentDescription = if (showSecret) "Hide key" else "Show key"
-                            )
-                        }
-                    }
-                )
-            }
-
-            if (kind == AiProviderKind.CUSTOM) {
-                item {
-                    OutlinedTextField(
-                        value = state.setupBaseUrlInput,
-                        onValueChange = {
-                            onFieldChange(state.setupSecretInput, it, state.setupTextModelInput, state.setupImageModelInput)
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Endpoint URL") },
-                        singleLine = true
+                GroupedSettings {
+                    GroupedSettingRow(
+                        title = stringResource(R.string.provider_row_connection_test_title),
+                        subtitle = connectionTestSubtitle,
+                        leadingIcon = Icons.Rounded.Sync,
+                        onClick = if (state.setupTesting) null else onTestConnection
                     )
                 }
-            }
 
-            item {
-                OutlinedTextField(
-                    value = state.setupTextModelInput,
-                    onValueChange = {
-                        onFieldChange(state.setupSecretInput, state.setupBaseUrlInput, it, state.setupImageModelInput)
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Prompt assist model") },
-                    singleLine = true
-                )
-            }
-
-            if (kind.supportsImageGeneration) {
-                item {
-                    OutlinedTextField(
-                        value = state.setupImageModelInput,
-                        onValueChange = {
-                            onFieldChange(state.setupSecretInput, state.setupBaseUrlInput, state.setupTextModelInput, it)
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Image model") },
-                        singleLine = true
-                    )
-                }
-            }
-
-            if (!state.setupError.isNullOrBlank()) {
-                item {
+                if (!state.setupError.isNullOrBlank()) {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.errorContainer,
@@ -398,7 +505,7 @@ fun ProviderSetupScreen(
                             )
                             Text(
                                 text = state.setupError,
-                                style = MaterialTheme.typography.bodySmall,
+                                style = UniconText.body15,
                                 color = MaterialTheme.colorScheme.onErrorContainer
                             )
                         }
@@ -406,28 +513,24 @@ fun ProviderSetupScreen(
                 }
             }
 
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PrimaryPillButton(
-                        text = if (state.setupTesting) "Testing connection..." else "Test connection",
-                        onClick = onTestConnection,
-                        enabled = !state.setupTesting,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    if (state.setupTesting) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            CircularProgressIndicator(modifier = Modifier.size(28.dp))
-                        }
-                    }
-                    OutlinedPillButton(
-                        text = "Cancel",
-                        onClick = onCancel,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                PrimaryActionButton(
+                    text = if (state.setupTesting) {
+                        stringResource(R.string.provider_action_testing_connection)
+                    } else {
+                        stringResource(R.string.provider_action_test_connection)
+                    },
+                    onClick = onTestConnection,
+                    enabled = !state.setupTesting,
+                    icon = Icons.Rounded.Check
+                )
+                SecondaryTextAction(
+                    text = stringResource(R.string.provider_action_cancel),
+                    onClick = onCancel
+                )
             }
         }
     }
@@ -442,91 +545,108 @@ fun ConnectionVerifiedScreen(
     onContinue: () -> Unit,
     onChangeProvider: () -> Unit
 ) {
+    val kind = state.selectedSetupKind
+    val verifiedBody = state.verifiedMessage
+        .takeIf { it.isNotBlank() }
+        ?: stringResource(R.string.provider_verified_default_body)
+
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surface,
+        topBar = {
+            DetailTopBar(
+                title = stringResource(R.string.provider_verified_title),
+                onBack = onChangeProvider
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(24.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Spacer(Modifier.height(16.dp))
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 ScallopedEmblem(
-                    icon = Icons.Rounded.CloudDone,
-                    size = 84.dp,
-                    containerColor = LocalUniconColors.current.successContainer,
-                    contentColor = LocalUniconColors.current.onSuccessContainer
+                    icon = Icons.Rounded.Check,
+                    size = 100.dp,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
-                    text = "Connection verified",
-                    style = MaterialTheme.typography.headlineLarge,
+                    text = stringResource(R.string.provider_verified_headline, providerKindName(kind)),
+                    style = UniconText.display38,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = state.verifiedMessage.ifBlank { "${state.selectedSetupKind.displayName} is ready." },
-                    style = MaterialTheme.typography.bodyLarge,
+                    text = verifiedBody,
+                    style = UniconText.body15,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        CapabilityRow("Provider", state.selectedSetupKind.displayName)
-                        CapabilityRow(
-                            "Image generation",
-                            if (state.verifiedSupportsImages) state.setupImageModelInput.ifBlank { "Supported" } else "Unavailable (text-only)"
-                        )
-                        CapabilityRow(
-                            "Prompt assistance",
-                            if (state.verifiedSupportsText) state.setupTextModelInput.ifBlank { "Supported" } else "Unavailable"
-                        )
-                    }
+                GroupedSettings {
+                    GroupedSettingRow(
+                        title = stringResource(R.string.provider_row_image_generation_title),
+                        subtitle = if (state.verifiedSupportsImages) {
+                            stringResource(R.string.provider_state_available)
+                        } else {
+                            stringResource(R.string.provider_state_unavailable_text_only)
+                        },
+                        leadingIcon = Icons.Rounded.PhotoCamera,
+                        trailing = {
+                            if (state.verifiedSupportsImages) {
+                                ProviderVerifiedCheck()
+                            }
+                        }
+                    )
+                    GroupedSettingRow(
+                        title = stringResource(R.string.provider_row_prompt_assistance_title),
+                        subtitle = if (state.verifiedSupportsText) {
+                            stringResource(R.string.provider_state_available)
+                        } else {
+                            stringResource(R.string.provider_state_unavailable)
+                        },
+                        leadingIcon = Icons.Rounded.Edit,
+                        trailing = {
+                            if (state.verifiedSupportsText) {
+                                ProviderVerifiedCheck()
+                            }
+                        }
+                    )
                 }
             }
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                PrimaryPillButton(
-                    text = "Continue",
+                PrimaryActionButton(
+                    text = stringResource(R.string.provider_action_use_provider),
                     onClick = onContinue,
-                    modifier = Modifier.fillMaxWidth(),
-                    icon = Icons.Rounded.CheckCircle
+                    icon = Icons.Rounded.Check
                 )
-                TextButton(
-                    onClick = onChangeProvider,
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                ) {
-                    Text("Change provider")
-                }
+                SecondaryTextAction(
+                    text = stringResource(R.string.provider_action_back_to_setup),
+                    onClick = onChangeProvider
+                )
             }
         }
     }
 }
 
 @Composable
-private fun CapabilityRow(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-    }
+private fun ProviderVerifiedCheck() {
+    Icon(
+        imageVector = Icons.Rounded.Check,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(24.dp)
+    )
 }
 
 /**
@@ -545,88 +665,96 @@ fun ManageProviderScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { UniconTopBar(title = "Manage provider", onBack = onBack) }
+        topBar = {
+            DetailTopBar(
+                title = stringResource(R.string.provider_manage_title),
+                onBack = onBack
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            if (active != null) {
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(active.displayName, style = MaterialTheme.typography.headlineSmall)
-                        Text(
-                            text = "Endpoint: ${active.baseUrl}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = active?.let { providerKindName(it.kind) }
+                        ?: stringResource(R.string.provider_manage_no_active_headline),
+                    style = UniconText.display40,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = if (active != null) {
+                        stringResource(R.string.provider_manage_connected_account)
+                    } else {
+                        stringResource(R.string.provider_manage_no_active_subtitle)
+                    },
+                    style = UniconText.body15,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                GroupedSettings {
+                    if (active != null) {
+                        GroupedSettingRow(
+                            title = stringResource(R.string.provider_row_image_model_title),
+                            subtitle = stringResource(R.string.provider_row_image_model_manage_subtitle),
+                            leadingIcon = Icons.Rounded.PhotoCamera,
+                            onClick = { onEditSetup(active.kind) }
                         )
-                        if (active.imageModel.isNotBlank()) {
-                            Text(
-                                text = "Image model: ${active.imageModel}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        if (active.textModel.isNotBlank()) {
-                            Text(
-                                text = "Text model: ${active.textModel}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                    }
+                    GroupedSettingRow(
+                        title = stringResource(R.string.provider_row_switch_provider_title),
+                        subtitle = stringResource(R.string.provider_row_switch_provider_subtitle),
+                        leadingIcon = Icons.Rounded.Sync,
+                        onClick = onSwitchProvider
+                    )
+                    if (active != null) {
+                        GroupedSettingRow(
+                            title = stringResource(R.string.provider_row_disconnect_title),
+                            subtitle = stringResource(R.string.provider_row_disconnect_subtitle),
+                            leadingIcon = Icons.Rounded.CloudOff,
+                            onClick = { confirmDisconnect = true }
+                        )
                     }
                 }
+                Text(
+                    text = stringResource(R.string.provider_manage_footnote),
+                    style = UniconText.body15,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
-                ClusteredActionRow(
-                    title = "Update key or model",
-                    subtitle = "Re-test connection settings",
-                    leadingIcon = Icons.Rounded.Key,
-                    index = 0,
-                    count = 2,
-                    onClick = { onEditSetup(active.kind) }
-                )
-                ClusteredActionRow(
-                    title = "Switch AI provider",
-                    subtitle = "Choose OpenAI, Gemini, Anthropic, or custom",
-                    leadingIcon = Icons.Rounded.Hub,
-                    index = 1,
-                    count = 2,
-                    onClick = onSwitchProvider
-                )
-
-                Spacer(Modifier.height(8.dp))
-                OutlinedPillButton(
-                    text = "Disconnect ${active.displayName}",
-                    onClick = { confirmDisconnect = true },
-                    modifier = Modifier.fillMaxWidth(),
-                    icon = Icons.Rounded.LinkOff
-                )
-            } else {
-                Text("No active provider.", style = MaterialTheme.typography.bodyLarge)
-                PrimaryPillButton(
-                    text = "Connect provider",
-                    onClick = onSwitchProvider,
-                    modifier = Modifier.fillMaxWidth()
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                PrimaryActionButton(
+                    text = stringResource(R.string.provider_action_done),
+                    onClick = onBack,
+                    icon = Icons.Rounded.Check
                 )
             }
         }
     }
 
     if (confirmDisconnect && active != null) {
+        val displayName = providerKindName(active.kind)
         AlertDialog(
             onDismissRequest = { confirmDisconnect = false },
-            title = { Text("Disconnect ${active.displayName}?") },
-            text = { Text("Your encrypted API key will be removed from this device. Existing icon packs remain untouched.") },
+            title = {
+                Text(stringResource(R.string.provider_disconnect_confirm_title, displayName))
+            },
+            text = {
+                Text(stringResource(R.string.provider_disconnect_confirm_body))
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -634,11 +762,16 @@ fun ManageProviderScreen(
                         onDisconnect()
                     }
                 ) {
-                    Text("Disconnect", color = MaterialTheme.colorScheme.error)
+                    Text(
+                        text = stringResource(R.string.provider_action_disconnect),
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDisconnect = false }) { Text("Cancel") }
+                TextButton(onClick = { confirmDisconnect = false }) {
+                    Text(stringResource(R.string.provider_action_cancel))
+                }
             }
         )
     }
@@ -654,57 +787,71 @@ fun ConnectionPausedScreen(
     onEditPrompt: () -> Unit,
     onBack: () -> Unit
 ) {
+    val pausedBody = state.previewFailureReason
+        ?.takeIf { it.isNotBlank() }
+        ?: stringResource(R.string.provider_paused_body)
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { UniconTopBar(title = "Connection paused", onBack = onBack) }
+        topBar = {
+            DetailTopBar(
+                title = stringResource(R.string.provider_paused_title),
+                onBack = onBack
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(24.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 ScallopedEmblem(
-                    icon = Icons.Rounded.ErrorOutline,
-                    size = 76.dp,
+                    icon = Icons.Rounded.CloudOff,
+                    size = 108.dp,
                     containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                     contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                 )
                 Text(
-                    text = "Preview paused — your prompt is safe",
-                    style = MaterialTheme.typography.headlineMedium,
+                    text = stringResource(R.string.provider_paused_headline),
+                    style = UniconText.display40,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = state.previewFailureReason ?: "Your AI connection couldn't complete this request.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    text = pausedBody,
+                    style = UniconText.body18,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Preserved draft", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        Text(state.draft.prompt, style = MaterialTheme.typography.bodyMedium)
-                    }
+                GroupedSettings {
+                    GroupedSettingRow(
+                        title = stringResource(R.string.provider_row_ai_provider_title),
+                        subtitle = stringResource(R.string.provider_row_ai_provider_subtitle),
+                        leadingIcon = Icons.Rounded.Settings,
+                        onClick = onReconnect
+                    )
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                PrimaryPillButton(
-                    text = "Reconnect AI",
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                PrimaryActionButton(
+                    text = stringResource(R.string.provider_action_try_preview_again),
                     onClick = onReconnect,
-                    modifier = Modifier.fillMaxWidth(),
-                    icon = Icons.Rounded.Key
+                    icon = Icons.Rounded.Refresh
                 )
-                OutlinedPillButton(
-                    text = "Edit prompt",
-                    onClick = onEditPrompt,
-                    modifier = Modifier.fillMaxWidth()
+                SecondaryTextAction(
+                    text = stringResource(R.string.provider_action_return_to_draft),
+                    onClick = onEditPrompt
                 )
             }
         }

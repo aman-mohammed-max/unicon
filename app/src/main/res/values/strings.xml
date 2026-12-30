@@ -1,20 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+    <resources>
     <string name="app_name">Unicon</string>
-    <string name="welcome_badge">Local-first AI icon studio</string>
-    <string name="welcome_headline">Icon packs shaped by your words</string>
-    <string name="welcome_subtitle">Create custom Android icon packs with your own AI key, preview before generating, and keep everything on your device.</string>
-    <string name="action_get_started">Get started</string>
-    <string name="action_connect_ai_key">Connect AI key</string>
     <string name="my_packs_title">My Packs</string>
-    <string name="action_new_pack">New pack</string>
-    <string name="search_packs_hint">Search packs</string>
-    <string name="action_clear_search">Clear search</string>
     <string name="cd_import_pack_backup">Import pack or backup</string>
     <string name="cd_ai_connection">AI connection</string>
     <string name="cd_settings">Settings</string>
-    <string name="empty_library_title">No icon packs yet</string>
-    <string name="empty_library_body">Pick a starter look, describe your style in plain words, or import an existing Unicon backup archive.</string>
-    <string name="action_create_first_pack">Create your first pack</string>
-    <string name="action_import_pack_backup">Import pack or backup</string>
+    <string name="cd_navigate_back">Navigate back</string>
+    <string name="unsaved_title">Save your draft?</string>
+    <string name="unsaved_body">Keep your prompt and skill choices for later.</string>
+    <string name="action_save_draft">Save draft</string>
+    <string name="action_keep_editing">Keep editing</string>
+    <string name="action_discard_changes">Discard changes</string>
 </resources>

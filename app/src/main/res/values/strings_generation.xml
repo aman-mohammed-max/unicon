@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Screen 05 — Generating -->
+    <string name="gen_title">Generating Pack</string>
+    <string name="cd_close_generation">Close and stop generation</string>
+    <string name="gen_pack_fallback">Pack</string>
+    <string name="gen_apps_chip">%1$d Apps</string>
+    <string name="gen_designing_pack">Designing %1$s pack...</string>
+    <string name="gen_progress_of">/ %1$d icons</string>
+    <string name="gen_percent">%1$d%%</string>
+    <string name="gen_scanned_step">Scanned %1$d installed apps via PackageManager</string>
+    <string name="gen_generating_step">Generating %1$s app icons (%2$d of %3$d)</string>
+    <string name="gen_applying_step">Applying Auto-Coloring palette tokens</string>
+    <string name="gen_live_icons">Live App Icons</string>
+    <string name="gen_generated_icon">Generated icon</string>
+    <string name="gen_stop">Stop Generation</string>
+    <string name="gen_stop_dialog_title">Stop generation?</string>
+    <string name="gen_stop_dialog_body">Icons generated so far will be saved, and unfinished apps will remain in your draft.</string>
+    <string name="gen_stop_dialog_confirm">Stop &amp; keep ready</string>
+    <string name="gen_stop_dialog_continue">Continue generating</string>
+
+    <!-- Screen 06 — Pack Studio -->
+    <string name="studio_default_pack">Sage Lavender</string>
+    <string name="studio_subtitle">%1$d app icons · Tap any icon to redesign</string>
+    <string name="cd_edit_pack">Pack options</string>
+    <string name="studio_filter_all">All (%1$d)</string>
+    <string name="studio_filter_google">Google</string>
+    <string name="studio_filter_social">Social</string>
+    <string name="studio_filter_system">System</string>
+    <string name="studio_apply_pack">Apply Pack</string>
+    <string name="cd_batch_style">Batch style and colors</string>
+    <string name="cd_installed_apps">Installed apps</string>
+    <string name="cd_regenerate_all">Regenerate all icons</string>
+    <string name="studio_placeholder_phone">Phone</string>
+    <string name="studio_placeholder_camera">Camera</string>
+    <string name="studio_placeholder_messages">Messages</string>
+    <string name="studio_placeholder_maps">Maps</string>
+    <string name="studio_placeholder_music">Music</string>
+    <string name="studio_placeholder_photos">Photos</string>
+    <string name="studio_placeholder_gmail">Gmail</string>
+    <string name="studio_placeholder_chrome">Chrome</string>
+    <string name="studio_placeholder_calendar">Calendar</string>
+    <string name="studio_placeholder_clock">Clock</string>
+    <string name="studio_placeholder_calc">Calc</string>
+    <string name="studio_placeholder_wallet">Wallet</string>
+    <string name="studio_placeholder_notes">Notes</string>
+    <string name="studio_placeholder_weather">Weather</string>
+    <string name="studio_placeholder_files">Files</string>
+    <string name="studio_placeholder_settings">Settings</string>
+
+    <!-- Screen 07 — Redesign Icon -->
+    <string name="redesign_title">Redesign: %1$s</string>
+    <string name="redesign_fallback_name">icon</string>
+    <string name="cd_undo_prompt">Undo prompt change</string>
+    <string name="redesign_safe_zone_caption">Adaptive Safe Zone · Hold to compare</string>
+    <string name="redesign_prompt_label">What should change?</string>
+    <string name="redesign_auto_describe">Auto-Describe</string>
+    <string name="redesign_auto_describing">Describing...</string>
+    <string name="redesign_regenerate">Regenerate</string>
+    <string name="redesign_regenerating">Generating...</string>
+    <string name="redesign_colors_title">Icon Colors</string>
+    <string name="redesign_colors_auto">Auto-Coloring</string>
+    <string name="redesign_cancel">Cancel</string>
+    <string name="redesign_use_icon">Use This Icon</string>
+
+    <!-- Screen 08 — Batch Style & Contrast -->
+    <string name="batch_title">Pack Style &amp; Colors</string>
+    <string name="batch_icons_chip">%1$d Icons</string>
+    <string name="batch_light_wallpaper">Light wallpaper</string>
+    <string name="batch_dark_wallpaper">Dark wallpaper</string>
+    <string name="batch_wallpaper_colors">Wallpaper colors</string>
+    <string name="batch_wallpaper_colors_subtitle">Follow device palette</string>
+    <string name="batch_icon_shape">Icon shape</string>
+    <string name="batch_shape_circle">Circle</string>
+    <string name="batch_shape_squircle">Squircle</string>
+    <string name="batch_shape_rounded">Rounded</string>
+    <string name="batch_shape_clover">Clover</string>
+    <string name="batch_glyph_size">Glyph size</string>
+    <string name="batch_corner_softness">Corner softness</string>
+    <string name="batch_percent">%1$d%%</string>
+    <string name="batch_apply_to">Apply to %1$d icons</string>
+
+    <!-- Screen 09 — Installed Apps -->
+    <string name="apps_title">Installed Apps</string>
+    <string name="cd_refresh_apps">Refresh installed apps</string>
+    <string name="apps_search_placeholder">Search device apps (PackageManager)</string>
+    <string name="apps_clear_search">Clear search</string>
+    <string name="apps_filter_unthemed">Unthemed (%1$d)</string>
+    <string name="apps_filter_all">All Apps (%1$d)</string>
+    <string name="apps_filter_themed">Themed (%1$d)</string>
+    <string name="apps_themed_pill">Themed</string>
+    <string name="apps_generate_selected">Generate %1$d Selected Icons</string>
+    <string name="apps_empty">No installed apps match your filters</string>
+
+    <!-- Screen 25 — Generation paused -->
+    <string name="paused_title">Generation paused</string>
+    <string name="paused_count">%1$d / %2$d</string>
+    <string name="paused_ready">Icons ready</string>
+    <string name="paused_unfinished">%1$d unfinished</string>
+    <string name="paused_missing_none">All icons ready</string>
+    <string name="paused_list_two">%1$s and %2$s</string>
+    <string name="paused_list_three">%1$s, %2$s and %3$s</string>
+    <string name="paused_list_more">%1$s and %2$d more</string>
+    <string name="paused_list_separator">", "</string>
+    <string name="paused_note">Retrying keeps the %1$d finished icons.</string>
+    <string name="paused_retry">Retry %1$d icons</string>
+    <string name="paused_open_ready">Open ready icons</string>
+
+    <!-- Screen 26 — Choose a variation -->
+    <string name="variation_title">Choose a variation</string>
+    <string name="variation_app_fallback">Icon</string>
+    <string name="variation_caption">Variation %1$d of %2$d · %3$s</string>
+    <string name="variation_style_default">Soft clay</string>
+    <string name="variation_use_icon">Use this icon</string>
+    <string name="variation_generate_more">Generate more</string>
+    <string name="variation_generating_more">Generating more...</string>
+
+    <!-- Screen 32 — Pack options -->
+    <string name="options_title">Pack options</string>
+    <string name="options_name_label">Pack name</string>
+    <string name="options_duplicate_title">Duplicate</string>
+    <string name="options_duplicate_subtitle">Create an independent copy</string>
+    <string name="options_export_title">Apply or export</string>
+    <string name="options_export_subtitle">Choose a launcher or save icons</string>
+    <string name="options_delete_title">Delete pack</string>
+    <string name="options_delete_subtitle">Review before deleting</string>
+    <string name="options_save_name">Save name</string>
+    <string name="options_cancel">Cancel</string>
+    <string name="options_delete_dialog_title">Delete %1$s?</string>
+    <string name="options_delete_dialog_body">This permanently deletes all %1$d icons in this pack from your device.</string>
+    <string name="options_delete_confirm">Delete</string>
+    <string name="options_default_pack">Pack</string>
+</resources>

@@ -34,7 +34,7 @@ object Routes {
     const val IMPORT_BACKUP = "28_import_backup"
     const val PACK_SKILLS = "29_pack_skills"
     const val LAUNCHER_OPTIONS = "30_launcher_options"
-    // 31_unsaved_changes is presented as an in-flow Material 3 AlertDialog on 04 / 14 / 20
+    const val UNSAVED_CHANGES = "31_unsaved_changes"
     const val PACK_OPTIONS = "32_pack_options"
     const val CHOOSE_PROVIDER = "33_choose_provider"
     const val PROVIDER_SETUP = "34_provider_setup"

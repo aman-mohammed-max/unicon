@@ -2,11 +2,15 @@ package com.amanm.unicon.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -15,12 +19,16 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.amanm.unicon.data.model.AiProviderKind
 import com.amanm.unicon.data.model.ProviderOrigin
@@ -59,8 +67,16 @@ import com.amanm.unicon.ui.screens.SamplePreviewScreen
 import com.amanm.unicon.ui.screens.SettingsScreen
 import com.amanm.unicon.ui.screens.SkillDetailsScreen
 import com.amanm.unicon.ui.screens.SkillLibraryScreen
+import com.amanm.unicon.ui.screens.UnsavedChangesScreen
+import com.amanm.unicon.ui.screens.providerKindName
 import com.amanm.unicon.ui.screens.WelcomeScreen
 import com.amanm.unicon.ui.theme.UniconTheme
+
+private data class PendingUnsaved(
+    val onSave: (() -> Unit)?,
+    val onDiscard: () -> Unit,
+    val saveHandlesPop: Boolean
+)
 
 @Composable
 fun UniconApp(
@@ -69,6 +85,7 @@ fun UniconApp(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
+    var pendingUnsaved by remember { mutableStateOf<PendingUnsaved?>(null) }
 
     // SAF launchers
     val skillFilePicker = rememberLauncherForActivityResult(
@@ -126,13 +143,25 @@ fun UniconApp(
     }
 
     UniconTheme(dynamicColor = state.settings.followDynamicColor) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        val backStackEntry by navController.currentBackStackEntryAsState()
+        val rootBackground = if (backStackEntry?.destination?.route == Routes.WELCOME) {
+            Color(0xFF1E0A2B)
+        } else {
+            MaterialTheme.colorScheme.surface
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(rootBackground)
+        ) {
             Scaffold(
+                containerColor = Color.Transparent,
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 snackbarHost = {
                     SnackbarHost(
                         hostState = snackbarHostState,
                         modifier = Modifier
-                            .navigationBarsPadding()
+                            .windowInsetsPadding(WindowInsets.safeDrawing)
                             .imePadding()
                     )
                 }
@@ -140,17 +169,23 @@ fun UniconApp(
                 NavHost(
                     navController = navController,
                     startDestination = Routes.WELCOME,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.safeDrawing)
                 ) {
                     // 01 Welcome
                     composable(Routes.WELCOME) {
+                        val connectedProvider = state.activeProvider?.takeIf { it.isConnected }
                         WelcomeScreen(
                             onGetStarted = {
-                                navController.navigate(viewModel.libraryEntryRoute()) {
-                                    popUpTo(Routes.WELCOME) { inclusive = true }
-                                }
+                                navController.navigate(viewModel.libraryEntryRoute())
                             },
-                            onConnectAiKey = { viewModel.openAiConnection(ProviderOrigin.WELCOME) }
+                            onConnectAiKey = { viewModel.openAiConnection(ProviderOrigin.WELCOME) },
+                            activeProviderName = if (connectedProvider != null) {
+                                providerKindName(connectedProvider.kind)
+                            } else {
+                                null
+                            }
                         )
                     }
 
@@ -178,7 +213,8 @@ fun UniconApp(
                                 backupImportPicker.launch(arrayOf("application/zip", "application/octet-stream"))
                             },
                             onConnectAi = { viewModel.openAiConnection(ProviderOrigin.LIBRARY) },
-                            onOpenSettings = { navController.navigate(Routes.SETTINGS) }
+                            onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                            onBack = { navController.popBackStack() }
                         )
                     }
 
@@ -266,7 +302,16 @@ fun UniconApp(
                             onInspireMe = viewModel::inspireMeLocally,
                             onOpenPackSkills = { viewModel.openPackSkills(SkillsOrigin.GUIDED) },
                             onWriteOwn = { navController.navigate(Routes.DESCRIBE_PACK) },
-                            onPreviewSixIcons = { viewModel.requestSamplePreview(ProviderOrigin.GUIDED) }
+                            onPreviewSixIcons = { viewModel.requestSamplePreview(ProviderOrigin.GUIDED) },
+                            onRestoreDraft = viewModel::restoreDraft,
+                            onUnsavedChanges = { save, discard ->
+                                pendingUnsaved = PendingUnsaved(
+                                    onSave = save,
+                                    onDiscard = discard,
+                                    saveHandlesPop = false
+                                )
+                                navController.navigate(Routes.UNSAVED_CHANGES)
+                            }
                         )
                     }
 
@@ -312,7 +357,15 @@ fun UniconApp(
                             onApplyPreset = viewModel::applyPresetToDraft,
                             onOpenGuidedPrompt = { navController.navigate(Routes.ICON_DIRECTION) },
                             onOpenPackSkills = { viewModel.openPackSkills(SkillsOrigin.DESCRIBE) },
-                            onPreviewOrChooseApps = { viewModel.requestSamplePreview(ProviderOrigin.DESCRIBE) }
+                            onPreviewOrChooseApps = { viewModel.requestSamplePreview(ProviderOrigin.DESCRIBE) },
+                            onUnsavedChanges = { save, discard ->
+                                pendingUnsaved = PendingUnsaved(
+                                    onSave = save,
+                                    onDiscard = discard,
+                                    saveHandlesPop = false
+                                )
+                                navController.navigate(Routes.UNSAVED_CHANGES)
+                            }
                         )
                     }
 
@@ -527,7 +580,15 @@ fun UniconApp(
                         EditSkillScreen(
                             state = state,
                             onBack = { navController.popBackStack() },
-                            onSave = viewModel::saveSkill
+                            onSave = viewModel::saveSkill,
+                            onUnsavedChanges = { save, discard ->
+                                pendingUnsaved = PendingUnsaved(
+                                    onSave = save,
+                                    onDiscard = discard,
+                                    saveHandlesPop = true
+                                )
+                                navController.navigate(Routes.UNSAVED_CHANGES)
+                            }
                         )
                     }
 
@@ -546,6 +607,43 @@ fun UniconApp(
                             state = state,
                             onBack = { navController.popBackStack() },
                             onConfirmRemove = viewModel::removeSkill
+                        )
+                    }
+
+                    // 31 Unsaved Changes
+                    composable(Routes.UNSAVED_CHANGES) {
+                        val currentPending = pendingUnsaved
+                        val canSave = currentPending != null && (
+                            if (currentPending.saveHandlesPop) {
+                                currentPending.onSave != null
+                            } else {
+                                true
+                            }
+                        )
+                        UnsavedChangesScreen(
+                            onKeepEditing = { navController.popBackStack() },
+                            onDiscard = {
+                                val action = pendingUnsaved
+                                pendingUnsaved = null
+                                navController.popBackStack()
+                                action?.onDiscard?.invoke()
+                                navController.popBackStack()
+                            },
+                            onSave = if (canSave) {
+                                {
+                                    val action = pendingUnsaved
+                                    pendingUnsaved = null
+                                    navController.popBackStack()
+                                    val save = action?.onSave
+                                    if (save != null) {
+                                        save()
+                                    } else if (action != null && !action.saveHandlesPop) {
+                                        navController.popBackStack()
+                                    }
+                                }
+                            } else {
+                                null
+                            }
                         )
                     }
 

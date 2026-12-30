@@ -2,6 +2,7 @@ package com.amanm.unicon.data.local
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import com.amanm.unicon.R
 import com.amanm.unicon.data.model.AiProviderKind
 import com.amanm.unicon.data.model.AppSettings
 import com.amanm.unicon.data.model.GeneratedIcon
@@ -81,22 +82,23 @@ class UniconStorage(private val context: Context) {
 
     fun loadSkills(): List<Skill> {
         if (!skillsFile.exists()) {
+            val builtinSource = context.getString(R.string.label_builtin_default_source)
             val defaults = listOf(
                 Skill(
                     id = "skill_consistent_family",
-                    name = "Consistent icon family",
-                    description = "Shape and spacing",
-                    instructions = "Maintain uniform stroke weight, centered glyph balance inside an adaptive safe zone, and harmonious corner curvature across all app icons.",
-                    sourceLabel = "Built-in default",
+                    name = context.getString(R.string.label_builtin_skill_family_name),
+                    description = context.getString(R.string.label_builtin_skill_family_description),
+                    instructions = context.getString(R.string.label_builtin_skill_family_instructions),
+                    sourceLabel = builtinSource,
                     isDefault = true,
                     isBuiltIn = true
                 ),
                 Skill(
                     id = "skill_readable_small",
-                    name = "Readable small icons",
-                    description = "Contrast and detail",
-                    instructions = "Keep silhouettes bold and immediately recognizable at 48dp launcher scale. Avoid tiny text, busy gradients, or thin hairline details.",
-                    sourceLabel = "Built-in default",
+                    name = context.getString(R.string.label_builtin_skill_readable_name),
+                    description = context.getString(R.string.label_builtin_skill_readable_description),
+                    instructions = context.getString(R.string.label_builtin_skill_readable_instructions),
+                    sourceLabel = builtinSource,
                     isDefault = true,
                     isBuiltIn = true
                 )

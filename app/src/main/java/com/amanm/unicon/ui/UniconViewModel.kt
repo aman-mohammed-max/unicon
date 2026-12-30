@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.amanm.unicon.R
 import com.amanm.unicon.data.ai.AiProviderClient
 import com.amanm.unicon.data.crypto.AndroidKeystoreCredentialStore
 import com.amanm.unicon.data.local.IconRenderer
@@ -39,6 +40,9 @@ import com.amanm.unicon.data.platform.ExportWriteResult
 import com.amanm.unicon.data.platform.InstalledAppsRepository
 import com.amanm.unicon.data.platform.LauncherIntegrationManager
 import com.amanm.unicon.data.platform.WallpaperPaletteExtractor
+import com.amanm.unicon.ui.screens.finishNameRes
+import com.amanm.unicon.ui.screens.iconShapePromptRes
+import com.amanm.unicon.ui.screens.providerKindNameRes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -161,6 +165,8 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
     private var generationJob: Job? = null
     private var previewJob: Job? = null
 
+    private fun str(resId: Int, vararg args: Any): String = appContext.getString(resId, *args)
+
     init {
         loadInitialState()
     }
@@ -247,7 +253,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
         val defaults = _uiState.value.skills.filter { it.isDefault }.map { it.id }
         val freshDraft = _uiState.value.draft.let { cur ->
             if (cur.activeJobPackId != null) cur else PromptDraft(
-                name = uniquePackName("Sage Lavender"),
+                name = uniquePackName(str(R.string.vm_default_pack_name)),
                 selectedSkillIds = defaults,
                 selectedPackages = _uiState.value.installedApps.map { it.packageName },
                 paletteHexes = wallpaperExtractor.extractPaletteHexes(),
@@ -335,6 +341,11 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun restoreDraft(snapshot: PromptDraft) {
+        storage.saveDraft(snapshot)
+        _uiState.update { it.copy(draft = snapshot) }
+    }
+
     fun updateDraftName(name: String) {
         _uiState.update { state ->
             val next = state.draft.copy(name = name, updatedAtEpochMs = System.currentTimeMillis())
@@ -413,12 +424,20 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
             )
             result.onSuccess { expanded ->
                 updateDraftPrompt(expanded)
-                emitEvent(UiEvent.Snackbar("Updated style prompt"))
+                emitEvent(UiEvent.Snackbar(str(R.string.vm_auto_describe_updated)))
             }.onFailure {
                 // Local smart expansion fallback when offline or text-assist unavailable
-                val fallback = "Cohesive ${state.draft.iconShape.promptPhrase} icons in ${state.draft.finish.displayName.lowercase()} finish, featuring bold centered two-tone glyphs and ${state.draft.customPaletteDescription.ifBlank { "balanced pastel surfaces" }}."
+                val paletteHint = state.draft.customPaletteDescription.ifBlank {
+                    str(R.string.vm_auto_describe_fallback_palette)
+                }
+                val fallback = str(
+                    R.string.vm_auto_describe_fallback,
+                    str(iconShapePromptRes(state.draft.iconShape)),
+                    str(finishNameRes(state.draft.finish)).lowercase(),
+                    paletteHint
+                )
                 updateDraftPrompt(fallback)
-                emitEvent(UiEvent.Snackbar("Refined prompt locally"))
+                emitEvent(UiEvent.Snackbar(str(R.string.vm_auto_describe_refined)))
             }
         }
     }
@@ -444,7 +463,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
             _uiState.update {
                 it.copy(
                     isPreviewLoading = false,
-                    previewFailureReason = "An image-capable AI provider is required to preview six icons."
+                    previewFailureReason = str(R.string.vm_preview_requires_provider)
                 )
             }
             emitEvent(UiEvent.Navigate(Routes.CONNECTION_PAUSED))
@@ -454,12 +473,12 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(isPreviewLoading = true, previewFailureReason = null) }
         previewJob = viewModelScope.launch {
             val sampleApps = listOf(
-                "com.android.dialer" to "Phone",
-                "com.android.camera2" to "Camera",
-                "com.google.android.apps.messaging" to "Messages",
-                "com.google.android.apps.maps" to "Maps",
-                "com.google.android.apps.photos" to "Photos",
-                "com.google.android.music" to "Music"
+                "com.android.dialer" to str(R.string.vm_sample_app_phone),
+                "com.android.camera2" to str(R.string.vm_sample_app_camera),
+                "com.google.android.apps.messaging" to str(R.string.vm_sample_app_messages),
+                "com.google.android.apps.maps" to str(R.string.vm_sample_app_maps),
+                "com.google.android.apps.photos" to str(R.string.vm_sample_app_photos),
+                "com.google.android.music" to str(R.string.vm_sample_app_music)
             )
             val draft = _uiState.value.draft
             val skills = _uiState.value.skills.filter { it.id in draft.selectedSkillIds }
@@ -483,7 +502,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
                     cornerSoftness = 1.0f
                 )
                 if (res.isFailure) {
-                    val reason = res.exceptionOrNull()?.message ?: "Provider request failed."
+                    val reason = res.exceptionOrNull()?.message ?: str(R.string.vm_provider_request_failed)
                     _uiState.update {
                         it.copy(
                             isPreviewLoading = false,
@@ -563,7 +582,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
         val candidate = ProviderConfig(
             id = kind.name.lowercase(),
             kind = kind,
-            displayName = kind.displayName,
+            displayName = str(providerKindNameRes(kind)),
             baseUrl = state.setupBaseUrlInput.trim().ifBlank { kind.defaultBaseUrl },
             textModel = state.setupTextModelInput.trim(),
             imageModel = state.setupImageModelInput.trim(),
@@ -588,7 +607,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
                 _uiState.update {
                     it.copy(
                         setupTesting = false,
-                        setupError = err.message ?: "Connection failed. Check credentials and model."
+                        setupError = err.message ?: str(R.string.vm_connection_failed)
                     )
                 }
             }
@@ -602,7 +621,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
         val updatedConfig = ProviderConfig(
             id = providerId,
             kind = kind,
-            displayName = kind.displayName,
+            displayName = str(providerKindNameRes(kind)),
             baseUrl = state.setupBaseUrlInput.trim().ifBlank { kind.defaultBaseUrl },
             textModel = state.setupTextModelInput.trim(),
             imageModel = state.setupImageModelInput.trim(),
@@ -655,7 +674,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
         storage.saveProviders(nextProviders)
         storage.saveSettings(nextSettings)
         _uiState.update { it.copy(providers = nextProviders, settings = nextSettings) }
-        emitEvent(UiEvent.Snackbar("Disconnected ${active.displayName}"))
+        emitEvent(UiEvent.Snackbar(str(R.string.vm_disconnected_provider, str(providerKindNameRes(active.kind)))))
         emitEvent(UiEvent.PopBack)
     }
 
@@ -713,7 +732,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
         val state = _uiState.value
         val selectedPkgs = state.draft.selectedPackages
         if (selectedPkgs.isEmpty()) {
-            emitEvent(UiEvent.Snackbar("Select at least one app to generate."))
+            emitEvent(UiEvent.Snackbar(str(R.string.vm_select_at_least_one_app)))
             return
         }
         val targetPackId = state.appsPickerModeForPackId
@@ -725,7 +744,9 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
 
         val packId = targetPackId ?: storage.newPackId()
         val existingPack = targetPackId?.let { id -> state.packs.firstOrNull { it.id == id } }
-        val packName = existingPack?.name ?: uniquePackName(state.draft.name.ifBlank { "New Pack" })
+        val packName = existingPack?.name ?: uniquePackName(
+            state.draft.name.ifBlank { str(R.string.vm_new_pack_default) }
+        )
 
         val basePack = existingPack ?: IconPack(
             id = packId,
@@ -782,7 +803,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
                     packName = pack.name,
                     totalCount = targetPackages.size,
                     completedCount = 0,
-                    currentStage = "Scanned ${targetPackages.size} installed apps via PackageManager",
+                    currentStage = str(R.string.vm_generation_stage_scanned, targetPackages.size),
                     isRunning = true
                 )
             )
@@ -803,7 +824,13 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
                         it.copy(
                             generation = it.generation.copy(
                                 completedCount = index,
-                                currentStage = "Generating ${pack.shape.promptPhrase} icon (${index + 1} of ${targetPackages.size}): $label"
+                                currentStage = str(
+                                    R.string.vm_generation_stage_generating,
+                                    str(iconShapePromptRes(pack.shape)),
+                                    index + 1,
+                                    targetPackages.size,
+                                    label
+                                )
                             )
                         )
                     }
@@ -911,7 +938,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
 
     fun stopGenerationAndKeepReady() {
         generationJob?.cancel()
-        emitEvent(UiEvent.Snackbar("Saved ready icons and draft progress"))
+        emitEvent(UiEvent.Snackbar(str(R.string.vm_generation_saved_progress)))
         emitEvent(UiEvent.PopBack)
     }
 
@@ -923,7 +950,9 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update {
             it.copy(
                 currentIconPackage = packageName,
-                redesignPrompt = icon.styleNote.ifBlank { "Simpler bold glyph with clean ${pack.shape.promptPhrase} framing." },
+                redesignPrompt = icon.styleNote.ifBlank {
+                    str(R.string.vm_redesign_default_prompt, str(iconShapePromptRes(pack.shape)))
+                },
                 redesignCandidatePaths = listOfNotNull(icon.imagePath.takeIf { p -> p.isNotBlank() }),
                 redesignSelectedIndex = 0
             )
@@ -951,7 +980,11 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
                 skills = emptyList()
             )
             val suggestion = res.getOrElse {
-                "Cleaner single silhouette for ${icon.appLabel} with higher glyph contrast and balanced ${pack.shape.promptPhrase} margins."
+                str(
+                    R.string.vm_redesign_fallback_prompt,
+                    icon.appLabel,
+                    str(iconShapePromptRes(pack.shape))
+                )
             }
             _uiState.update { it.copy(redesignAutoDescribing = false, redesignPrompt = suggestion) }
         }
@@ -1050,7 +1083,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
             updatedAtEpochMs = System.currentTimeMillis()
         )
         persistPack(updatedPack)
-        emitEvent(UiEvent.Snackbar("Updated ${icon.appLabel} icon"))
+        emitEvent(UiEvent.Snackbar(str(R.string.vm_icon_updated, icon.appLabel)))
         emitEvent(UiEvent.Navigate(Routes.PACK_STUDIO, popUpToRoute = Routes.PACK_STUDIO, inclusive = true))
     }
 
@@ -1074,7 +1107,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
                 outputSizePx = state.settings.outputSizePx
             )
             persistPack(updated)
-            emitEvent(UiEvent.Snackbar("Applied style to ${updated.readyCount} icons"))
+            emitEvent(UiEvent.Snackbar(str(R.string.vm_style_applied, updated.readyCount)))
             emitEvent(UiEvent.PopBack)
         }
     }
@@ -1084,18 +1117,18 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
         if (trimmed.isEmpty()) return false
         val pack = _uiState.value.currentPack ?: return false
         persistPack(pack.copy(name = trimmed, updatedAtEpochMs = System.currentTimeMillis()))
-        emitEvent(UiEvent.Snackbar("Renamed pack to $trimmed"))
+        emitEvent(UiEvent.Snackbar(str(R.string.vm_pack_renamed, trimmed)))
         return true
     }
 
     fun duplicateCurrentPack() {
         val pack = _uiState.value.currentPack ?: return
         viewModelScope.launch(Dispatchers.IO) {
-            val copyName = uniquePackName("${pack.name} Copy")
+            val copyName = uniquePackName(str(R.string.vm_pack_copy_name, pack.name))
             val copy = storage.duplicatePackFiles(pack, storage.newPackId(), copyName)
             persistPack(copy)
             _uiState.update { it.copy(currentPackId = copy.id) }
-            emitEvent(UiEvent.Snackbar("Created $copyName"))
+            emitEvent(UiEvent.Snackbar(str(R.string.vm_pack_created, copyName)))
             emitEvent(UiEvent.Navigate(Routes.PACK_STUDIO, popUpToRoute = Routes.MY_PACKS, inclusive = false))
         }
     }
@@ -1107,7 +1140,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
             val next = _uiState.value.packs.filterNot { it.id == pack.id }
             storage.savePacks(next)
             _uiState.update { it.copy(packs = next, currentPackId = null) }
-            emitEvent(UiEvent.Snackbar("Deleted ${pack.name}"))
+            emitEvent(UiEvent.Snackbar(str(R.string.vm_pack_deleted, pack.name)))
             val dest = if (next.isEmpty()) Routes.EMPTY_LIBRARY else Routes.MY_PACKS
             emitEvent(UiEvent.Navigate(dest, popUpToRoute = Routes.MY_PACKS, inclusive = true))
         }
@@ -1159,9 +1192,11 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
             val created = Skill(
                 id = "skill_${UUID.randomUUID().toString().take(8)}",
                 name = name.trim(),
-                description = description.trim().ifBlank { "Custom style guidance" },
+                description = description.trim().ifBlank {
+                    str(R.string.vm_custom_style_guidance)
+                },
                 instructions = instructions.trim(),
-                sourceLabel = "Created in Unicon",
+                sourceLabel = str(R.string.vm_source_created),
                 isDefault = isDefault,
                 isBuiltIn = false
             )
@@ -1181,7 +1216,11 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
         }
         storage.saveSkills(nextList)
         _uiState.update { it.copy(skills = nextList) }
-        emitEvent(UiEvent.Snackbar(if (editingId == null) "Skill added" else "Skill saved"))
+        emitEvent(
+            UiEvent.Snackbar(
+                str(if (editingId == null) R.string.vm_skill_added else R.string.vm_skill_saved)
+            )
+        )
         emitEvent(UiEvent.PopBack)
     }
 
@@ -1201,7 +1240,13 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
                 selectedSkillId = null
             )
         }
-        emitEvent(UiEvent.Snackbar("Removed ${removed.name}", actionLabel = "Undo", onActionId = "undo_remove_skill"))
+        emitEvent(
+            UiEvent.Snackbar(
+                str(R.string.vm_skill_removed, removed.name),
+                actionLabel = str(R.string.vm_undo),
+                onActionId = "undo_remove_skill"
+            )
+        )
         emitEvent(UiEvent.Navigate(Routes.SKILL_LIBRARY, popUpToRoute = Routes.SKILL_LIBRARY, inclusive = true))
     }
 
@@ -1222,19 +1267,29 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
             val text = runCatching {
                 appContext.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
             }.getOrElse {
-                _uiState.update { s -> s.copy(skillImportError = "Could not read the selected file.") }
+                _uiState.update {
+                    s -> s.copy(skillImportError = str(R.string.vm_read_file_failed))
+                }
                 return@launch
             }
-            val parsed = SkillMarkdownParser.parse(text, fileName, "Imported from $fileName")
+            val parsed = SkillMarkdownParser.parse(
+                text,
+                fileName,
+                str(R.string.vm_imported_from, fileName)
+            )
             parsed.onSuccess { item ->
                 if (_uiState.value.skills.any { it.name.equals(item.name, ignoreCase = true) }) {
-                    _uiState.update { it.copy(skillImportError = "A skill named \"${item.name}\" already exists.") }
+                    _uiState.update {
+                        it.copy(skillImportError = str(R.string.vm_skill_exists, item.name))
+                    }
                 } else {
                     _uiState.update { it.copy(pendingSkillImport = item, skillImportError = null) }
                     emitEvent(UiEvent.Navigate(Routes.REVIEW_IMPORT))
                 }
             }.onFailure { err ->
-                _uiState.update { it.copy(skillImportError = err.message ?: "Unsupported file.") }
+                _uiState.update {
+                    it.copy(skillImportError = err.message ?: str(R.string.vm_unsupported_file))
+                }
             }
         }
     }
@@ -1245,13 +1300,17 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             val fetched = aiClient.fetchSkillMarkdown(url)
             fetched.onSuccess { (fileName, raw) ->
-                val parsed = SkillMarkdownParser.parse(raw, fileName, "Imported from $url")
+                val parsed = SkillMarkdownParser.parse(
+                    raw,
+                    fileName,
+                    str(R.string.vm_imported_from, url)
+                )
                 parsed.onSuccess { item ->
                     if (_uiState.value.skills.any { it.name.equals(item.name, ignoreCase = true) }) {
                         _uiState.update {
                             it.copy(
                                 skillImportLoading = false,
-                                skillImportError = "A skill named \"${item.name}\" already exists."
+                                skillImportError = str(R.string.vm_skill_exists, item.name)
                             )
                         }
                     } else {
@@ -1271,7 +1330,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
                 _uiState.update {
                     it.copy(
                         skillImportLoading = false,
-                        skillImportError = err.message ?: "Failed to load linked skill."
+                        skillImportError = err.message ?: str(R.string.vm_load_linked_skill_failed)
                     )
                 }
             }
@@ -1292,7 +1351,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
         val next = _uiState.value.skills + newSkill
         storage.saveSkills(next)
         _uiState.update { it.copy(skills = next, pendingSkillImport = null, skillImportUrlInput = "") }
-        emitEvent(UiEvent.Snackbar("Added ${newSkill.name} to My skills"))
+        emitEvent(UiEvent.Snackbar(str(R.string.vm_skill_added_to_library, newSkill.name)))
         emitEvent(UiEvent.Navigate(Routes.SKILL_LIBRARY, popUpToRoute = Routes.SKILL_LIBRARY, inclusive = true))
     }
 
@@ -1311,14 +1370,24 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
             refreshLaunchers()
             emitEvent(UiEvent.Snackbar(msg))
         }.onFailure { err ->
-            emitEvent(UiEvent.Snackbar(err.message ?: "Unable to launch ${launcher.displayName}"))
+            emitEvent(
+                UiEvent.Snackbar(
+                    err.message ?: str(R.string.vm_unable_to_launch, launcher.displayName)
+                )
+            )
         }
     }
 
     fun pinSingleAppShortcut(icon: GeneratedIcon) {
         val res = launcherManager.requestPinnedAppShortcut(icon)
         res.onSuccess { msg -> emitEvent(UiEvent.Snackbar(msg)) }
-            .onFailure { err -> emitEvent(UiEvent.Snackbar(err.message ?: "Shortcut pinning unavailable.")) }
+            .onFailure { err ->
+                emitEvent(
+                    UiEvent.Snackbar(
+                        err.message ?: str(R.string.vm_shortcut_unavailable)
+                    )
+                )
+            }
     }
 
     fun exportPackZipToUri(uri: Uri) {
@@ -1334,7 +1403,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
                 _uiState.update {
                     it.copy(
                         isBackupBusy = false,
-                        exportError = err.message ?: "Failed to save pack images."
+                        exportError = err.message ?: str(R.string.vm_failed_save_pack_images)
                     )
                 }
             }
@@ -1344,7 +1413,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
     fun exportAllPacksBackupToUri(uri: Uri?) {
         val state = _uiState.value
         if (state.packs.isEmpty()) {
-            emitEvent(UiEvent.Snackbar("No packs to export yet."))
+            emitEvent(UiEvent.Snackbar(str(R.string.vm_no_packs_to_export)))
             return
         }
         _uiState.update { it.copy(isBackupBusy = true, exportError = null) }
@@ -1352,10 +1421,14 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
             val res = backupManager.exportFullBackup(state.packs, state.skills, state.draft, uri)
             res.onSuccess { info ->
                 _uiState.update { it.copy(isBackupBusy = false, exportResult = info) }
-                emitEvent(UiEvent.Snackbar("Exported ${info.fileName} (${info.locationLabel})"))
+                emitEvent(
+                    UiEvent.Snackbar(
+                        str(R.string.vm_exported_backup, info.fileName, info.locationLabel)
+                    )
+                )
             }.onFailure { err ->
                 _uiState.update { it.copy(isBackupBusy = false, exportError = err.message) }
-                emitEvent(UiEvent.Snackbar(err.message ?: "Backup export failed."))
+                emitEvent(UiEvent.Snackbar(err.message ?: str(R.string.vm_backup_export_failed)))
             }
         }
     }
@@ -1376,7 +1449,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
                 emitEvent(UiEvent.Navigate(Routes.IMPORT_BACKUP))
             }.onFailure { err ->
                 _uiState.update { it.copy(isBackupBusy = false) }
-                emitEvent(UiEvent.Snackbar(err.message ?: "Invalid backup archive."))
+                emitEvent(UiEvent.Snackbar(err.message ?: str(R.string.vm_invalid_backup_archive)))
             }
         }
     }
@@ -1413,18 +1486,25 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
                         pendingBackupInspection = null
                     )
                 }
-                emitEvent(UiEvent.Snackbar("Imported ${inspection.manifest.packs.size} packs"))
+                emitEvent(
+                    UiEvent.Snackbar(
+                        str(R.string.vm_imported_packs, inspection.manifest.packs.size)
+                    )
+                )
                 emitEvent(UiEvent.Navigate(Routes.MY_PACKS, popUpToRoute = Routes.MY_PACKS, inclusive = true))
             }.onFailure { err ->
                 _uiState.update { it.copy(isBackupBusy = false) }
-                emitEvent(UiEvent.Snackbar(err.message ?: "Backup restore failed."))
+                emitEvent(UiEvent.Snackbar(err.message ?: str(R.string.vm_backup_restore_failed)))
             }
         }
     }
 
     fun shareExportedFile() {
         val info = _uiState.value.exportResult ?: return
-        val intent = backupManager.buildShareIntent(info.shareUri, "Share ${info.fileName}")
+        val intent = backupManager.buildShareIntent(
+            info.shareUri,
+            str(R.string.vm_share_file, info.fileName)
+        )
         intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
         appContext.startActivity(intent)
     }
@@ -1457,7 +1537,7 @@ class UniconViewModel(application: Application) : AndroidViewModel(application) 
             storage.clearTransientCache()
             val bytes = storage.calculateCacheBytes()
             _uiState.update { it.copy(cacheBytes = bytes) }
-            emitEvent(UiEvent.Snackbar("Cleared generated icon cache"))
+            emitEvent(UiEvent.Snackbar(str(R.string.vm_cleared_cache)))
         }
     }
 

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Screen 10 — Apply & Save -->
+    <string name="apply_pack_title">Apply Pack</string>
+    <string name="apply_pack_icon_count">%1$d Icons</string>
+    <string name="apply_choose_launcher">Choose Your Launcher</string>
+    <string name="apply_save_on_device">Save Icon Pack on Device</string>
+    <string name="launcher_pixel_name">Pixel Launcher</string>
+    <string name="launcher_nova_name">Nova Launcher</string>
+    <string name="launcher_lawnchair_name">Lawnchair 14</string>
+    <string name="launcher_niagara_name">Niagara Launcher</string>
+    <string name="launcher_subtitle_adaptive_ready">Adaptive shortcut pack · Ready</string>
+    <string name="launcher_subtitle_direct">Detected on device · Direct apply</string>
+    <string name="launcher_subtitle_active">Material You adaptive · Active</string>
+    <string name="launcher_subtitle_material_ready">Material You adaptive · Ready</string>
+    <string name="launcher_subtitle_minimal_ready">Minimal icon override · Ready</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_applied">Applied</string>
+    <string name="action_open">Open</string>
+    <string name="applied_snackbar">Applied %1$s to %2$s</string>
+    <string name="save_apk_title">Installable Icon Pack (.apk)</string>
+    <string name="save_apk_subtitle">Works with all Android icon launchers</string>
+    <string name="save_zip_title">Save Icon Images (.zip)</string>
+    <string name="save_zip_subtitle">%1$d circular PNG icons in Downloads</string>
+    <string name="action_save">Save</string>
+
+    <!-- Screen 11 — Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_ai_title">AI Connection &amp; Keys</string>
+    <string name="settings_ai_connected">%1$s Connected · Switch or edit key</string>
+    <string name="settings_ai_disconnected">No provider configured · Add a key</string>
+    <string name="settings_dynamic_title">Follow System Dynamic Color</string>
+    <string name="settings_dynamic_subtitle">Use Material You Monet theme across app</string>
+    <string name="settings_my_skills_title">My skills</string>
+    <string name="settings_my_skills_subtitle">Add, edit and choose your defaults</string>
+    <string name="settings_output_size_title">Icon Output Size</string>
+    <string name="settings_output_size_subtitle">%1$d×%1$dpx (%2$s · Crisp on all displays)</string>
+    <string name="density_xxhdpi">xxhdpi</string>
+    <string name="density_xxxhdpi">xxxhdpi</string>
+    <string name="settings_auto_watch_title">Auto-Watch New Installs</string>
+    <string name="settings_auto_watch_subtitle">Notify when a new app needs an icon</string>
+    <string name="settings_cache_title">Generated Icon Cache</string>
+    <string name="settings_cache_subtitle">%1$s on device · Tap to clear</string>
+    <string name="settings_backup_title">Backup, Import &amp; Open Source</string>
+    <string name="settings_backup_subtitle">Restore packs, privacy &amp; MIT license</string>
+
+    <!-- Screen 12 — Backup & Open Source -->
+    <string name="backup_title">Backup &amp; Open Source</string>
+    <string name="backup_export_title">Export All Packs</string>
+    <string name="backup_export_subtitle">%1$d icons → .zip via MediaStore</string>
+    <string name="backup_import_title">Import Pack Backup</string>
+    <string name="backup_import_subtitle">Restore .zip via file picker</string>
+    <string name="action_export">Export</string>
+    <string name="action_import">Import</string>
+    <string name="backup_privacy_title">On-Device Privacy</string>
+    <string name="backup_privacy_body">Zero analytics, zero cloud accounts. Your ChatGPT token and API keys are encrypted in AndroidKeyStore and sent only to your chosen AI provider.</string>
+    <string name="backup_github_title">Source Code on GitHub</string>
+    <string name="backup_github_subtitle">MIT License · Jetpack Compose M3</string>
+    <string name="backup_version_title">Unicon v%1$s</string>
+    <string name="backup_version_subtitle">Built with official Android SDK APIs</string>
+
+    <!-- Screen 27 — Export complete -->
+    <string name="export_complete_title">Export complete</string>
+    <string name="export_saved_title">Pack saved</string>
+    <string name="default_export_file_name">%1$s.zip</string>
+    <string name="default_export_location">Downloads</string>
+    <string name="export_summary">%1$d PNG icons · %2$s</string>
+    <string name="action_back_to_packs">Back to my packs</string>
+    <string name="action_share_file">Share file</string>
+
+    <!-- Screen 28 — Import backup -->
+    <string name="import_backup_title">Import backup</string>
+    <string name="import_restore_title">Restore packs</string>
+    <string name="no_backup_selected_body">No backup selected.</string>
+    <string name="import_counts">%1$d packs · %2$d icons</string>
+    <string name="import_details">Includes %1$d skills and %2$d draft. AI credentials stay on this device.</string>
+    <string name="import_conflict_exists">%1$s already exists</string>
+    <string name="import_keep_both_title">Keep both</string>
+    <string name="import_keep_both_subtitle">Rename the imported copy</string>
+    <string name="import_replace_title">Replace existing</string>
+    <string name="import_replace_subtitle">Confirm before replacing</string>
+    <string name="import_n_packs">Import %1$d packs</string>
+    <string name="action_importing">Importing…</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="replace_packs_title">Replace existing packs?</string>
+    <string name="replace_packs_body">Existing packs with matching names will be overwritten by this backup.</string>
+    <string name="action_replace">Replace</string>
+
+    <!-- Screen 30 — Launcher options -->
+    <string name="launcher_options_title">Launcher options</string>
+    <string name="launcher_options_heading">Choose how to apply</string>
+    <string name="launcher_options_body">Your current launcher supports individual shortcuts.</string>
+    <string name="launcher_supported_title">Supported launchers</string>
+    <string name="launcher_supported_subtitle">Apply the full pack</string>
+    <string name="launcher_add_shortcut_title">Add a shortcut</string>
+    <string name="launcher_add_shortcut_subtitle">Pick one app and confirm in Android</string>
+    <string name="launcher_options_no_launchers">No launchers detected on this device.</string>
+    <string name="launcher_options_no_icons">No ready icons in this pack yet.</string>
+    <string name="action_back_to_pack">Back to pack</string>
+
+    <!-- Screen 31 — Unsaved changes -->
+    <string name="unsaved_changes_title">Unsaved changes</string>
+</resources>

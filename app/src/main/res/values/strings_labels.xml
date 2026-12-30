@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- StarterStyle / PromptFinish shared labels -->
+    <string name="label_style_soft_clay">Soft clay</string>
+    <string name="label_style_paper_cut">Paper cut</string>
+    <string name="label_style_bloom">Bloom</string>
+    <string name="label_style_monochrome">Monochrome</string>
+    <string name="label_style_glass">Glass</string>
+    <string name="label_style_playful">Playful</string>
+
+    <string name="label_subtitle_soft_clay">Matte, softly lit</string>
+    <string name="label_subtitle_paper_cut">Stacked paper edges</string>
+    <string name="label_subtitle_bloom">Petal-like contours</string>
+    <string name="label_subtitle_monochrome">Single-color silhouettes</string>
+    <string name="label_subtitle_glass">Translucent highlights</string>
+    <string name="label_subtitle_playful">Bold geometric shapes</string>
+
+    <!-- PromptPalette -->
+    <string name="label_palette_lavender">Lavender</string>
+    <string name="label_palette_cream">Cream</string>
+    <string name="label_palette_sage">Sage</string>
+    <string name="label_palette_charcoal">Charcoal</string>
+    <string name="label_palette_custom">Custom</string>
+    <string name="label_palette_subtitle_lavender">Soft lilac and plum tones</string>
+    <string name="label_palette_subtitle_cream">Warm ivory and soft sand</string>
+    <string name="label_palette_subtitle_sage">Muted botanical greens</string>
+    <string name="label_palette_subtitle_charcoal">Deep slate and lilac ink</string>
+    <string name="label_palette_subtitle_custom">Describe or pick custom hex</string>
+
+    <!-- PromptShapeOption -->
+    <string name="label_shape_round">Round</string>
+    <string name="label_shape_rounded_square">Rounded square</string>
+    <string name="label_shape_squircle">Squircle</string>
+    <string name="label_shape_subtitle_round">Pure circular silhouettes</string>
+    <string name="label_shape_subtitle_rounded_square">Soft cornered tiles</string>
+    <string name="label_shape_subtitle_squircle">Continuous adaptive curves</string>
+
+    <!-- IconShape -->
+    <string name="label_icon_shape_circle">Circle</string>
+    <string name="label_icon_shape_squircle">Squircle</string>
+    <string name="label_icon_shape_clover">Clover</string>
+    <string name="label_icon_shape_rounded">Rounded</string>
+    <string name="label_icon_shape_prompt_circle">circular</string>
+    <string name="label_icon_shape_prompt_squircle">squircle</string>
+    <string name="label_icon_shape_prompt_clover">clover-shaped</string>
+    <string name="label_icon_shape_prompt_rounded">rounded square</string>
+
+    <!-- AI providers -->
+    <string name="label_provider_chatgpt">ChatGPT</string>
+    <string name="label_provider_openai">OpenAI</string>
+    <string name="label_provider_gemini">Gemini</string>
+    <string name="label_provider_anthropic">Anthropic</string>
+    <string name="label_provider_custom">Custom endpoint</string>
+    <string name="label_provider_subtitle_chatgpt">Connected account / OpenAI token</string>
+    <string name="label_provider_subtitle_openai">API key</string>
+    <string name="label_provider_subtitle_gemini">API key</string>
+    <string name="label_provider_subtitle_anthropic">Prompt assistance</string>
+    <string name="label_provider_subtitle_custom">Compatible API</string>
+
+    <!-- Built-in skills seed -->
+    <string name="label_builtin_skill_family_name">Consistent icon family</string>
+    <string name="label_builtin_skill_family_description">Shape and spacing</string>
+    <string name="label_builtin_skill_family_instructions">Maintain uniform stroke weight, centered glyph balance inside an adaptive safe zone, and harmonious corner curvature across all app icons.</string>
+    <string name="label_builtin_skill_readable_name">Readable small icons</string>
+    <string name="label_builtin_skill_readable_description">Contrast and detail</string>
+    <string name="label_builtin_skill_readable_instructions">Keep silhouettes bold and immediately recognizable at 48dp launcher scale. Avoid tiny text, busy gradients, or thin hairline details.</string>
+    <string name="label_builtin_default_source">Built-in default</string>
+</resources>

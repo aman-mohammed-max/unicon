@@ -1,57 +1,74 @@
 package com.amanm.unicon.ui.screens
 
-import androidx.compose.foundation.clickable
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.rounded.UploadFile
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.amanm.unicon.R
+import com.amanm.unicon.data.model.Skill
 import com.amanm.unicon.ui.UniconUiState
-import com.amanm.unicon.ui.components.ClusterCard
-import com.amanm.unicon.ui.components.ClusteredActionRow
-import com.amanm.unicon.ui.components.OutlinedPillButton
-import com.amanm.unicon.ui.components.PrimaryPillButton
+import com.amanm.unicon.ui.components.DetailTopBar
+import com.amanm.unicon.ui.components.GroupedSettingRow
+import com.amanm.unicon.ui.components.GroupedSettings
+import com.amanm.unicon.ui.components.PrimaryActionButton
 import com.amanm.unicon.ui.components.ScallopedEmblem
-import com.amanm.unicon.ui.components.StatusPill
-import com.amanm.unicon.ui.components.TonalPillButton
-import com.amanm.unicon.ui.components.UniconTopBar
+import com.amanm.unicon.ui.components.SecondaryTextAction
+import com.amanm.unicon.ui.components.SelectionControl
+import com.amanm.unicon.ui.components.UniconField
+import com.amanm.unicon.ui.components.UniconSwitch
 import com.amanm.unicon.ui.components.UnsavedChangesDialog
+import com.amanm.unicon.ui.theme.UniconText
 
 /**
- * Screen 17 — Skill Library (Global defaults for future packs)
+ * Screen 17 — Skill Library (global defaults for future packs)
  */
 @Composable
 fun SkillLibraryScreen(
@@ -61,105 +78,132 @@ fun SkillLibraryScreen(
     onOpenSkill: (String) -> Unit,
     onToggleDefault: (String, Boolean) -> Unit
 ) {
+    val defaultCount = state.skills.count { it.isDefault }
+    val toggleDefaultLabel = stringResource(R.string.skills_cd_toggle_default)
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            UniconTopBar(
-                title = "My skills",
-                onBack = onBack,
-                actions = {
-                    IconButton(onClick = onAddSkill, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Rounded.Add, contentDescription = "Add skill")
-                    }
-                }
+            DetailTopBar(
+                title = stringResource(R.string.skills_title_library),
+                onBack = onBack
             )
         }
     ) { innerPadding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            item {
-                Text(
-                    text = "Skills are saved style notes you can apply across packs. Toggling Default affects future packs only.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-            }
-
-            if (state.skills.isEmpty()) {
-                item {
-                    Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Text("No skills saved yet", style = MaterialTheme.typography.titleLarge)
-                            Text(
-                                "Create a style note or import a Markdown skill file.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            PrimaryPillButton(
-                                text = "Add skill",
-                                onClick = onAddSkill,
-                                icon = Icons.Rounded.Add
-                            )
-                        }
-                    }
-                }
-            } else {
-                items(state.skills.size) { index ->
-                    val skill = state.skills[index]
-                    ClusterCard(
-                        index = index,
-                        count = state.skills.size,
-                        onClick = { onOpenSkill(skill.id) }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(32.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                ) {
+                    Column(
+                        modifier = Modifier.padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                                Text(skill.name, style = MaterialTheme.typography.titleMedium)
-                                Spacer(Modifier.height(2.dp))
-                                Text(
-                                    text = skill.description,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Column(horizontalAlignment = Alignment.End) {
-                                Switch(
-                                    checked = skill.isDefault,
-                                    onCheckedChange = { onToggleDefault(skill.id, it) }
-                                )
-                                Text(
-                                    text = if (skill.isDefault) "Default" else "Manual",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                            SampleGlyphTile(
+                                size = 72.dp,
+                                shape = RoundedCornerShape(22.dp),
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                icon = Icons.Rounded.GridView,
+                                iconSize = 34.dp
+                            )
+                            SampleGlyphTile(
+                                size = 58.dp,
+                                shape = CircleShape,
+                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                icon = Icons.Rounded.Visibility,
+                                iconSize = 27.dp
+                            )
                         }
+                        Text(
+                            text = stringResource(R.string.skills_hero_title),
+                            style = UniconText.display46,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = pluralStringResource(
+                                R.plurals.skills_defaults_count,
+                                defaultCount,
+                                defaultCount
+                            ),
+                            style = UniconText.body15,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
+
+                if (state.skills.isNotEmpty()) {
+                    GroupedSettings {
+                        state.skills.forEach { skill ->
+                            GroupedSettingRow(
+                                title = skill.name,
+                                subtitle = skillRowSubtitle(skill),
+                                leadingIcon = iconForSkill(skill),
+                                onClick = { onOpenSkill(skill.id) },
+                                modifier = Modifier.semantics {
+                                    customActions = listOf(
+                                        CustomAccessibilityAction(toggleDefaultLabel) {
+                                            onToggleDefault(skill.id, !skill.isDefault)
+                                            true
+                                        }
+                                    )
+                                }
+                            )
+                        }
+                    }
+                } else {
+                    Text(
+                        text = stringResource(R.string.skills_empty_library),
+                        style = UniconText.body15,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Text(
+                    text = stringResource(R.string.skills_library_note),
+                    style = UniconText.body15,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                PrimaryActionButton(
+                    text = stringResource(R.string.skills_action_add),
+                    onClick = onAddSkill,
+                    icon = Icons.Rounded.Add
+                )
             }
         }
     }
 }
 
 /**
- * Screen 18 — Add Skill (Write new, Import Markdown file, or Link URL)
+ * Screen 18 — Add a skill (write, pick a Markdown file, or paste a URL)
  */
 @Composable
 fun AddSkillScreen(
@@ -172,218 +216,10 @@ fun AddSkillScreen(
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { UniconTopBar(title = "Add skill", onBack = onBack) }
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ClusteredActionRow(
-                        title = "Write a skill",
-                        subtitle = "Create reusable visual style rules inside Unicon",
-                        leadingIcon = Icons.Rounded.Edit,
-                        index = 0,
-                        count = 2,
-                        onClick = onWriteOwn
-                    )
-                    ClusteredActionRow(
-                        title = "Import a Markdown file",
-                        subtitle = "Pick a .md or .txt skill file from device storage",
-                        leadingIcon = Icons.Rounded.FolderOpen,
-                        index = 1,
-                        count = 2,
-                        onClick = onPickMarkdownFile
-                    )
-                }
-            }
-
-            item {
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(Icons.Rounded.Link, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Text("Link a skill URL", style = MaterialTheme.typography.titleMedium)
-                        }
-                        Text(
-                            text = "Fetches plain-text Markdown on request only. You will review the full text before adding.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        OutlinedTextField(
-                            value = state.skillImportUrlInput,
-                            onValueChange = onUrlChange,
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Markdown URL (https://...)") },
-                            singleLine = true
-                        )
-                        if (!state.skillImportError.isNullOrBlank()) {
-                            Text(
-                                text = state.skillImportError,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
-                        TonalPillButton(
-                            text = if (state.skillImportLoading) "Fetching..." else "Review linked skill",
-                            onClick = onReviewLink,
-                            enabled = !state.skillImportLoading && state.skillImportUrlInput.isNotBlank(),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        if (state.skillImportLoading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier
-                                    .size(24.dp)
-                                    .align(Alignment.CenterHorizontally)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * Screen 19 — Skill Details
- */
-@Composable
-fun SkillDetailsScreen(
-    state: UniconUiState,
-    onBack: () -> Unit,
-    onEdit: (String) -> Unit,
-    onRemove: () -> Unit
-) {
-    val skill = state.selectedSkill
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            UniconTopBar(
-                title = skill?.name ?: "Skill details",
-                onBack = onBack,
-                actions = {
-                    if (skill != null) {
-                        IconButton(onClick = { onEdit(skill.id) }, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.Rounded.Edit, contentDescription = "Edit skill")
-                        }
-                    }
-                }
-            )
-        }
-    ) { innerPadding ->
-        if (skill == null) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(24.dp)
-            ) {
-                Text("Skill not found.")
-            }
-        } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        StatusPill(
-                            text = if (skill.isDefault) "Default for new packs" else "Optional skill",
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                        StatusPill(
-                            text = skill.sourceLabel,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text("Style instructions", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                            Text(
-                                text = skill.instructions,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-                }
-
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PrimaryPillButton(
-                        text = "Edit skill",
-                        onClick = { onEdit(skill.id) },
-                        modifier = Modifier.fillMaxWidth(),
-                        icon = Icons.Rounded.Edit
-                    )
-                    OutlinedPillButton(
-                        text = "Remove skill",
-                        onClick = onRemove,
-                        modifier = Modifier.fillMaxWidth(),
-                        icon = Icons.Rounded.DeleteOutline
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
- * Screen 20 — Edit / Create Skill (Guarded by Screen 31 Unsaved Changes)
- */
-@Composable
-fun EditSkillScreen(
-    state: UniconUiState,
-    onBack: () -> Unit,
-    onSave: (name: String, description: String, instructions: String, isDefault: Boolean) -> Unit
-) {
-    val existing = state.skills.firstOrNull { it.id == state.editingSkillId }
-    val initName = existing?.name.orEmpty()
-    val initDesc = existing?.description.orEmpty()
-    val initInstructions = existing?.instructions.orEmpty()
-    val initDefault = existing?.isDefault ?: true
-
-    var name by remember(existing?.id) { mutableStateOf(initName) }
-    var description by remember(existing?.id) { mutableStateOf(initDesc) }
-    var instructions by remember(existing?.id) { mutableStateOf(initInstructions) }
-    var isDefault by remember(existing?.id) { mutableStateOf(initDefault) }
-    var showUnsaved by remember { mutableStateOf(false) }
-
-    val hasChanges = name != initName || description != initDesc || instructions != initInstructions || isDefault != initDefault
-    val canSave = name.isNotBlank() && instructions.isNotBlank()
-
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
-        topBar = {
-            UniconTopBar(
-                title = if (existing == null) "New skill" else "Edit skill",
-                onBack = { if (hasChanges) showUnsaved = true else onBack() }
+            DetailTopBar(
+                title = stringResource(R.string.skills_title_add),
+                onBack = onBack
             )
         }
     ) { innerPadding ->
@@ -394,53 +230,324 @@ fun EditSkillScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.skills_add_headline),
+                    style = UniconText.display40,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = stringResource(R.string.skills_add_subtitle),
+                    style = UniconText.body15,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                GroupedSettings {
+                    GroupedSettingRow(
+                        title = stringResource(R.string.skills_add_write_title),
+                        subtitle = stringResource(R.string.skills_add_write_subtitle),
+                        leadingIcon = Icons.Rounded.Edit,
+                        onClick = onWriteOwn
+                    )
+                    GroupedSettingRow(
+                        title = stringResource(R.string.skills_add_file_title),
+                        subtitle = stringResource(R.string.skills_add_file_subtitle),
+                        leadingIcon = Icons.Rounded.UploadFile,
+                        onClick = onPickMarkdownFile
+                    )
+                }
+
+                UniconField(
+                    label = stringResource(R.string.skills_add_link_label),
+                    value = state.skillImportUrlInput,
+                    onValueChange = onUrlChange,
+                    placeholder = stringResource(R.string.skills_add_link_placeholder),
+                    singleLine = true,
+                    minHeight = 77.dp,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    supportingText = state.skillImportError
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                PrimaryActionButton(
+                    text = if (state.skillImportLoading) {
+                        stringResource(R.string.skills_add_fetching)
+                    } else {
+                        stringResource(R.string.skills_add_review_link)
+                    },
+                    onClick = onReviewLink,
+                    enabled = !state.skillImportLoading && state.skillImportUrlInput.isNotBlank(),
+                    icon = Icons.AutoMirrored.Rounded.ArrowForward
+                )
+                SecondaryTextAction(
+                    text = stringResource(R.string.skills_action_cancel),
+                    onClick = onBack
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Screen 19 — Skill details
+ */
+@Composable
+fun SkillDetailsScreen(
+    state: UniconUiState,
+    onBack: () -> Unit,
+    onEdit: (String) -> Unit,
+    onRemove: () -> Unit,
+    onToggleDefault: ((String, Boolean) -> Unit)? = null
+) {
+    val skill = state.selectedSkill
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        topBar = {
+            DetailTopBar(
+                title = stringResource(R.string.skills_title_details),
+                onBack = onBack
+            )
+        }
+    ) { innerPadding ->
+        if (skill == null) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(16.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.skills_not_found),
+                    style = UniconText.body16,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    ScallopedEmblem(
+                        icon = Icons.Rounded.Palette,
+                        size = 86.dp,
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        iconScale = 40f / 86f
+                    )
+                    Text(
+                        text = skill.name,
+                        style = UniconText.display36,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = skill.sourceLabel,
+                        style = UniconText.body15,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = skill.instructions,
+                        style = UniconText.body19,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    GroupedSettings {
+                        GroupedSettingRow(
+                            title = stringResource(R.string.skills_default_row_title),
+                            subtitle = stringResource(
+                                if (skill.isDefault) R.string.skills_state_on else R.string.skills_state_off
+                            ),
+                            leadingIcon = Icons.Rounded.AutoAwesome,
+                            onClick = if (onToggleDefault != null) {
+                                { onToggleDefault(skill.id, !skill.isDefault) }
+                            } else {
+                                null
+                            },
+                            trailing = {
+                                UniconSwitch(
+                                    checked = skill.isDefault,
+                                    onCheckedChange = { checked ->
+                                        onToggleDefault?.invoke(skill.id, checked)
+                                    }
+                                )
+                            }
+                        )
+                    }
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    PrimaryActionButton(
+                        text = stringResource(R.string.skills_action_edit),
+                        onClick = { onEdit(skill.id) },
+                        icon = Icons.Rounded.Edit
+                    )
+                    SecondaryTextAction(
+                        text = stringResource(R.string.skills_action_remove),
+                        onClick = onRemove
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Screen 20 — Edit / create skill (guarded by the unsaved-changes flow)
+ */
+@Composable
+fun EditSkillScreen(
+    state: UniconUiState,
+    onBack: () -> Unit,
+    onSave: (name: String, description: String, instructions: String, isDefault: Boolean) -> Unit,
+    onUnsavedChanges: ((save: (() -> Unit)?, discard: () -> Unit) -> Unit)? = null
+) {
+    val existing = state.skills.firstOrNull { it.id == state.editingSkillId }
+    val initName = existing?.name.orEmpty()
+    val initDescription = existing?.description.orEmpty()
+    val initInstructions = existing?.instructions.orEmpty()
+    val initDefault = existing?.isDefault ?: true
+
+    var name by rememberSaveable(existing?.id) { mutableStateOf(initName) }
+    var description by rememberSaveable(existing?.id) { mutableStateOf(initDescription) }
+    var instructions by rememberSaveable(existing?.id) { mutableStateOf(initInstructions) }
+    var isDefault by rememberSaveable(existing?.id) { mutableStateOf(initDefault) }
+    var showUnsaved by remember { mutableStateOf(false) }
+
+    val hasChanges = name != initName ||
+        description != initDescription ||
+        instructions != initInstructions ||
+        isDefault != initDefault
+    val canSave = name.isNotBlank() && instructions.isNotBlank()
+
+    val requestBack = {
+        when {
+            !hasChanges -> onBack()
+            onUnsavedChanges != null -> onUnsavedChanges(
+                if (canSave) {
+                    { onSave(name, description, instructions, isDefault) }
+                } else {
+                    null
+                }
+            ) {}
+            else -> showUnsaved = true
+        }
+    }
+
+    BackHandler(enabled = hasChanges && !showUnsaved) {
+        if (onUnsavedChanges != null) {
+            requestBack()
+        } else {
+            showUnsaved = true
+        }
+    }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        topBar = {
+            DetailTopBar(
+                title = stringResource(R.string.skills_title_edit),
+                onBack = requestBack
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                UniconField(
+                    label = stringResource(R.string.skills_field_name),
                     value = name,
                     onValueChange = { name = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Skill name") },
-                    singleLine = true
+                    singleLine = true,
+                    minHeight = 77.dp
                 )
-                OutlinedTextField(
+                UniconField(
+                    label = stringResource(R.string.skills_field_description),
                     value = description,
                     onValueChange = { description = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Short summary") },
-                    singleLine = true
+                    singleLine = true,
+                    minHeight = 77.dp
                 )
-                OutlinedTextField(
+                UniconField(
+                    label = stringResource(R.string.skills_field_instructions),
                     value = instructions,
                     onValueChange = { instructions = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Style instructions (Markdown / plain text)") },
-                    minLines = 5,
-                    maxLines = 10
+                    singleLine = false,
+                    minHeight = 121.dp
                 )
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("Default for new packs", style = MaterialTheme.typography.titleMedium)
-                        Switch(checked = isDefault, onCheckedChange = { isDefault = it })
-                    }
+
+                GroupedSettings {
+                    GroupedSettingRow(
+                        title = stringResource(R.string.skills_default_row_title),
+                        subtitle = stringResource(
+                            if (isDefault) R.string.skills_state_on else R.string.skills_state_off
+                        ),
+                        leadingIcon = Icons.Rounded.AutoAwesome,
+                        onClick = { isDefault = !isDefault },
+                        trailing = {
+                            UniconSwitch(
+                                checked = isDefault,
+                                onCheckedChange = { isDefault = it }
+                            )
+                        }
+                    )
                 }
             }
 
-            PrimaryPillButton(
-                text = "Save skill",
-                onClick = { onSave(name, description, instructions, isDefault) },
-                enabled = canSave,
-                modifier = Modifier.fillMaxWidth()
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                PrimaryActionButton(
+                    text = stringResource(R.string.skills_action_save),
+                    onClick = { onSave(name, description, instructions, isDefault) },
+                    enabled = canSave,
+                    icon = Icons.Rounded.Check
+                )
+                SecondaryTextAction(
+                    text = stringResource(R.string.skills_action_cancel),
+                    onClick = requestBack
+                )
+            }
         }
     }
 
@@ -456,13 +563,15 @@ fun EditSkillScreen(
                     showUnsaved = false
                     onSave(name, description, instructions, isDefault)
                 }
-            } else null
+            } else {
+                null
+            }
         )
     }
 }
 
 /**
- * Screen 21 — Review Import (Full text inspection; Default starts OFF)
+ * Screen 21 — Review import (default starts off)
  */
 @Composable
 fun ReviewImportScreen(
@@ -472,14 +581,38 @@ fun ReviewImportScreen(
 ) {
     val pending = state.pendingSkillImport
     var defaultForNewPacks by remember { mutableStateOf(false) }
+    val importPrefix = stringResource(R.string.skills_source_prefix)
+    val pendingSource = pending?.sourceLabel.orEmpty().let { label ->
+        label.removePrefix("$importPrefix ").ifBlank { label }
+    }
+    val pendingSize = when {
+        pending == null -> ""
+        pending.sizeBytes >= 1024 ->
+            stringResource(R.string.skills_size_kb, (pending.sizeBytes + 1023) / 1024)
+        else -> stringResource(R.string.skills_size_bytes, pending.sizeBytes)
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { UniconTopBar(title = "Review import", onBack = onCancel) }
+        topBar = {
+            DetailTopBar(
+                title = stringResource(R.string.skills_title_review),
+                onBack = onCancel
+            )
+        }
     ) { innerPadding ->
         if (pending == null) {
-            Column(modifier = Modifier.padding(innerPadding).padding(24.dp)) {
-                Text("No pending skill import.")
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(16.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.skills_no_pending_import),
+                    style = UniconText.body16,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
         } else {
             Column(
@@ -489,92 +622,77 @@ fun ReviewImportScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    item {
-                        Surface(
-                            shape = RoundedCornerShape(20.dp),
-                            color = MaterialTheme.colorScheme.tertiaryContainer,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = "Skills are treated strictly as visual style instructions. Inspect the full text below before adding.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                modifier = Modifier.padding(14.dp)
-                            )
-                        }
-                    }
+                    ScallopedEmblem(
+                        icon = Icons.Rounded.Palette,
+                        size = 86.dp,
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        iconScale = 40f / 86f
+                    )
+                    Text(
+                        text = pending.name,
+                        style = UniconText.display36,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.skills_meta,
+                            pendingSource,
+                            pendingSize
+                        ),
+                        style = UniconText.body15,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = stringResource(R.string.skills_field_instructions),
+                        style = UniconText.title16,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = pending.instructions,
+                        style = UniconText.body20,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
 
-                    item {
-                        Surface(
-                            shape = RoundedCornerShape(24.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(18.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Icon(Icons.Rounded.Description, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                                    Text(pending.name, style = MaterialTheme.typography.titleLarge)
-                                }
-                                Text(
-                                    text = "${pending.sourceLabel} · ${pending.sizeBytes} bytes",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = pending.instructions,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
+                    GroupedSettings {
+                        GroupedSettingRow(
+                            title = stringResource(R.string.skills_default_row_title),
+                            subtitle = stringResource(
+                                if (defaultForNewPacks) R.string.skills_state_on else R.string.skills_state_off
+                            ),
+                            leadingIcon = Icons.Rounded.AutoAwesome,
+                            onClick = { defaultForNewPacks = !defaultForNewPacks },
+                            trailing = {
+                                UniconSwitch(
+                                    checked = defaultForNewPacks,
+                                    onCheckedChange = { defaultForNewPacks = it }
                                 )
                             }
-                        }
-                    }
-
-                    item {
-                        Surface(
-                            shape = RoundedCornerShape(20.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                                    Text("Use as default for future packs", style = MaterialTheme.typography.titleMedium)
-                                    Text(
-                                        "Starts off until you choose to enable it",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Switch(checked = defaultForNewPacks, onCheckedChange = { defaultForNewPacks = it })
-                            }
-                        }
+                        )
                     }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
-                    OutlinedPillButton(text = "Cancel", onClick = onCancel, modifier = Modifier.weight(1f))
-                    PrimaryPillButton(
-                        text = "Add to skills",
+                    PrimaryActionButton(
+                        text = stringResource(R.string.skills_action_add_to_my_skills),
                         onClick = { onAddToSkills(defaultForNewPacks) },
-                        modifier = Modifier.weight(1f)
+                        icon = Icons.Rounded.Add
+                    )
+                    SecondaryTextAction(
+                        text = stringResource(R.string.skills_action_cancel),
+                        onClick = onCancel
                     )
                 }
             }
@@ -583,7 +701,7 @@ fun ReviewImportScreen(
 }
 
 /**
- * Screen 22 — Remove Skill (Confirmation)
+ * Screen 22 — Remove skill confirmation
  */
 @Composable
 fun RemoveSkillScreen(
@@ -592,66 +710,16 @@ fun RemoveSkillScreen(
     onConfirmRemove: (String) -> Unit
 ) {
     val skill = state.selectedSkill
+    val fallbackName = stringResource(R.string.skills_remove_fallback_name)
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { UniconTopBar(title = "Remove skill", onBack = onBack) }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(24.dp),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                ScallopedEmblem(
-                    icon = Icons.Rounded.DeleteOutline,
-                    size = 76.dp,
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.error
-                )
-                Text(
-                    text = "Remove \"${skill?.name ?: "skill"}\"?",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                Text(
-                    text = "Past generated packs keep their saved icons and snapshots. Only your saved skill library changes.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (skill != null) {
-                    PrimaryPillButton(
-                        text = "Remove skill",
-                        onClick = { onConfirmRemove(skill.id) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-                OutlinedPillButton(
-                    text = "Keep skill",
-                    onClick = onBack,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+        topBar = {
+            DetailTopBar(
+                title = stringResource(R.string.skills_title_remove),
+                onBack = onBack
+            )
         }
-    }
-}
-
-/**
- * Screen 29 — Pack Skills (Per-pack overrides without mutating global defaults)
- */
-@Composable
-fun PackSkillsScreen(
-    state: UniconUiState,
-    onDone: () -> Unit,
-    onTogglePackSkill: (String) -> Unit,
-    onManageGlobalSkills: () -> Unit
-) {
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
-        topBar = { UniconTopBar(title = "Skills for this pack", onBack = onDone) }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -660,68 +728,193 @@ fun PackSkillsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                item {
-                    Text(
-                        text = "Changes here apply to this pack only. Global defaults remain unchanged.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-                }
-
-                items(state.skills.size) { index ->
-                    val skill = state.skills[index]
-                    val checked = skill.id in state.draft.selectedSkillIds
-                    ClusterCard(
-                        index = index,
-                        count = state.skills.size,
-                        onClick = { onTogglePackSkill(skill.id) }
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Checkbox(
-                                checked = checked,
-                                onCheckedChange = { onTogglePackSkill(skill.id) }
-                            )
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(skill.name, style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    skill.description,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            if (skill.isDefault) {
-                                StatusPill(
-                                    text = "Default",
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                                )
-                            }
-                        }
-                    }
-                }
+                ScallopedEmblem(
+                    icon = Icons.Rounded.Palette,
+                    size = 110.dp,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    iconScale = 52f / 110f
+                )
+                Text(
+                    text = stringResource(
+                        R.string.skills_remove_title,
+                        skill?.name ?: fallbackName
+                    ),
+                    style = UniconText.display38,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = stringResource(R.string.skills_remove_body),
+                    style = UniconText.body18,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedPillButton(
-                    text = "Manage global skills",
-                    onClick = onManageGlobalSkills,
-                    modifier = Modifier.fillMaxWidth(),
-                    icon = Icons.Rounded.Tune
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                PrimaryActionButton(
+                    text = stringResource(R.string.skills_action_remove),
+                    onClick = { skill?.let { onConfirmRemove(it.id) } },
+                    enabled = skill != null,
+                    icon = Icons.Rounded.Delete
                 )
-                PrimaryPillButton(
-                    text = "Done",
-                    onClick = onDone,
-                    modifier = Modifier.fillMaxWidth()
+                SecondaryTextAction(
+                    text = stringResource(R.string.skills_action_keep),
+                    onClick = onBack
                 )
             }
         }
     }
+}
+
+/**
+ * Screen 29 — Pack skills (per-pack selection without mutating global defaults)
+ */
+@Composable
+fun PackSkillsScreen(
+    state: UniconUiState,
+    onDone: () -> Unit,
+    onTogglePackSkill: (String) -> Unit,
+    onManageGlobalSkills: () -> Unit
+) {
+    val packName = state.currentPack?.name?.takeIf { it.isNotBlank() }
+        ?: state.draft.name.ifBlank { stringResource(R.string.skills_pack_fallback_title) }
+    val selectedCount = state.skills.count { it.id in state.draft.selectedSkillIds }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        topBar = {
+            DetailTopBar(
+                title = stringResource(R.string.skills_title_pack),
+                onBack = onDone
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = packName,
+                    style = UniconText.display38,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = stringResource(R.string.skills_pack_subtitle),
+                    style = UniconText.body15,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                if (state.skills.isNotEmpty()) {
+                    GroupedSettings {
+                        state.skills.forEach { skill ->
+                            val selected = skill.id in state.draft.selectedSkillIds
+                            GroupedSettingRow(
+                                title = skill.name,
+                                subtitle = skill.description,
+                                leadingIcon = iconForSkill(skill),
+                                onClick = { onTogglePackSkill(skill.id) },
+                                trailing = {
+                                    SelectionControl(selected = selected)
+                                }
+                            )
+                        }
+                    }
+                }
+
+                GroupedSettingRow(
+                    title = stringResource(R.string.skills_pack_manage_title),
+                    subtitle = stringResource(R.string.skills_pack_manage_subtitle),
+                    leadingIcon = Icons.Rounded.Tune,
+                    onClick = onManageGlobalSkills
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                PrimaryActionButton(
+                    text = pluralStringResource(
+                        R.plurals.skills_pack_use_action,
+                        selectedCount,
+                        selectedCount
+                    ),
+                    onClick = onDone,
+                    icon = Icons.Rounded.Check
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SampleGlyphTile(
+    size: Dp,
+    shape: Shape,
+    containerColor: Color,
+    contentColor: Color,
+    icon: ImageVector,
+    iconSize: Dp
+) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(shape)
+            .background(containerColor),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(iconSize)
+        )
+    }
+}
+
+@Composable
+private fun skillRowSubtitle(skill: Skill): String {
+    val fallbackDescription = stringResource(R.string.skills_default_description)
+    return when {
+        skill.isDefault -> stringResource(
+            R.string.skills_row_default,
+            skill.description.ifBlank { fallbackDescription }
+        )
+        skill.sourceLabel.startsWith(stringResource(R.string.skills_source_prefix), ignoreCase = true) ->
+            stringResource(R.string.skills_row_imported_off)
+        skill.isBuiltIn -> stringResource(R.string.skills_row_builtin_off)
+        else -> stringResource(R.string.skills_row_custom_off)
+    }
+}
+
+private fun iconForSkill(skill: Skill): ImageVector = when {
+    skill.id.contains("consistent", ignoreCase = true) ||
+        skill.name.contains("family", ignoreCase = true) -> Icons.Rounded.GridView
+    skill.id.contains("readable", ignoreCase = true) ||
+        skill.name.contains("readable", ignoreCase = true) ||
+        skill.name.contains("small", ignoreCase = true) -> Icons.Rounded.Visibility
+    else -> Icons.Rounded.Palette
 }
