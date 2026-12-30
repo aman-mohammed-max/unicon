@@ -688,7 +688,11 @@ fun OutlinedPillButton(
             Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text = text, style = UniconText.title15, color = MaterialTheme.colorScheme.onSurface)
+        Text(
+            text = text,
+            style = UniconText.title15.copy(lineHeight = 19.sp),
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 

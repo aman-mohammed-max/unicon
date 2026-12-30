@@ -30,6 +30,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -94,6 +95,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
@@ -130,11 +132,31 @@ import com.amanm.unicon.ui.theme.ScallopedShape
 import com.amanm.unicon.ui.theme.UniconText
 import com.amanm.unicon.ui.theme.uniconStyle
 import java.io.File
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 private val PastelGlyph = Color(0xFF1E0A2B)
 private val DarkWallpaperColor = Color(0xFF1E0A2B)
 private val DarkWallpaperContent = Color(0xFFF6EAFF)
+
+private val ProgressLoadingStar = GenericShape { size, _ ->
+    val centerX = size.width / 2f
+    val centerY = size.height / 2f
+    val outerRadius = minOf(centerX, centerY)
+    val innerRadius = outerRadius * 0.83f
+    val path = Path()
+    for (point in 0 until 20) {
+        val angle = -PI / 2.0 + (2.0 * PI * point) / 20.0
+        val radius = if (point % 2 == 0) outerRadius else innerRadius
+        val x = centerX + (radius * cos(angle)).toFloat()
+        val y = centerY + (radius * sin(angle)).toFloat()
+        if (point == 0) path.moveTo(x, y) else path.lineTo(x, y)
+    }
+    path.close()
+    path
+}
 
 private val StreamTileColors = listOf(
     Color(0xFFE6C2FF),
@@ -145,6 +167,17 @@ private val StreamTileColors = listOf(
     Color(0xFFFFD6E7),
     Color(0xFFE9D4F5),
     Color(0xFFE9D4F5)
+)
+
+private val StreamGlyphColors = listOf(
+    Color(0xFF210538),
+    Color(0xFF2C2000),
+    Color(0xFF280D3C),
+    Color(0xFF0A165E),
+    Color(0xFF0B3D20),
+    Color(0xFF310B1F),
+    Color(0xFF836897),
+    Color(0xFF836897)
 )
 
 private data class StudioGridPalette(
@@ -457,6 +490,7 @@ fun GeneratingPackScreen(
     state: UniconUiState,
     onConfirmStopAndKeep: () -> Unit
 ) {
+    val scheme = MaterialTheme.colorScheme
     val gen = state.generation
     val total = if (gen.totalCount > 0) gen.totalCount else state.draft.selectedPackages.size
     val completed = gen.completedCount.coerceIn(0, total.coerceAtLeast(0))
@@ -547,31 +581,37 @@ fun GeneratingPackScreen(
                                 Text(
                                     text = stringResource(R.string.gen_designing_pack, packName),
                                     style = UniconText.body13Medium.copy(lineHeight = 15.sp),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = scheme.onPrimaryContainer
                                 )
                             }
-                            ScallopedEmblem(
-                                icon = Icons.Rounded.AutoAwesome,
-                                size = 64.dp,
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                                iconScale = 26f / 64f,
-                                depthFraction = 0.14f
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(64.dp)
+                                    .clip(ProgressLoadingStar)
+                                    .background(scheme.primary),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.AutoAwesome,
+                                    contentDescription = null,
+                                    tint = scheme.onPrimary,
+                                    modifier = Modifier.size(26.dp)
+                                )
+                            }
                         }
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(10.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surface)
+                                .background(scheme.surface)
                         ) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth(progress.coerceIn(0f, 1f))
                                     .height(10.dp)
                                     .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primary)
+                                    .background(scheme.primary)
                             )
                         }
                     }
@@ -608,7 +648,7 @@ fun GeneratingPackScreen(
                             bottomEnd = 24.dp
                         ),
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        iconTint = MaterialTheme.colorScheme.onSurfaceVariant
+                        iconTint = MaterialTheme.colorScheme.outline
                     )
                 }
 
@@ -658,7 +698,6 @@ fun GeneratingPackScreen(
                                             Box(
                                                 modifier = Modifier
                                                     .size(72.dp)
-                                                    .alpha(if (index >= 6) 0.6f else 1f)
                                                     .clip(CircleShape)
                                                     .background(StreamTileColors[index]),
                                                 contentAlignment = Alignment.Center
@@ -666,7 +705,7 @@ fun GeneratingPackScreen(
                                                 Icon(
                                                     imageVector = streamIcons[index],
                                                     contentDescription = null,
-                                                    tint = PastelGlyph,
+                                                    tint = StreamGlyphColors[index],
                                                     modifier = Modifier.size(32.dp)
                                                 )
                                             }
