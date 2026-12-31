@@ -69,7 +69,7 @@ jobs:
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > /tmp/unicon-release.jks
           else
-            echo "No release keystore configured; building an unsigned release APK."
+            echo "No release keystore configured; signing the release APK with the debug key."
           fi
 
       - name: Build release APK
@@ -79,6 +79,18 @@ jobs:
           UNICON_KEY_ALIAS: ${{ secrets.UNICON_KEY_ALIAS }}
           UNICON_KEY_PASSWORD: ${{ secrets.UNICON_KEY_PASSWORD }}
         run: ./gradlew :app:lintRelease :app:assembleRelease
+
+      - name: Verify release APK is signed
+        run: |
+          set -euo pipefail
+          APK=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)
+          test -n "$APK"
+          if [[ "$APK" == *-unsigned.apk ]]; then
+            echo "Release APK is unsigned: $APK" >&2
+            exit 1
+          fi
+          APKSIGNER=$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          "$APKSIGNER" verify --verbose "$APK"
 
       - name: Clean up temporary keystore
         if: always()
