@@ -452,7 +452,7 @@ private fun InstalledAppsFilterPill(
             style = uniconStyle(
                 size = 14f,
                 weight = FontWeight.Medium,
-                lineHeightPercent = 1.2f,
+                lineHeightPercent = 16f / 14f,
                 display = false
             ),
             color = contentColor
@@ -2209,7 +2209,7 @@ private fun InstalledAppRow(
         Icon(
             imageVector = appGlyph(app),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurface,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(24.dp)
         )
         Column(
@@ -2296,7 +2296,7 @@ fun InstalledAppsScreen(
                         size = 40.dp,
                         iconSize = 20.dp,
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        tint = MaterialTheme.colorScheme.onSurface
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             )
@@ -2383,7 +2383,7 @@ fun InstalledAppsScreen(
                 icon = Icons.Rounded.AutoAwesome,
                 iconSize = 22.dp,
                 iconGap = 10.dp,
-                textStyle = UniconText.body16Medium
+                textStyle = UniconText.body16Medium.copy(lineHeight = 19.sp)
             )
         }
     }
