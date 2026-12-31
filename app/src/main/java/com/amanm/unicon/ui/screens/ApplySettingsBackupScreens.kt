@@ -96,6 +96,7 @@ private const val UNICON_GITHUB_URL = "https://github.com/aman-mohammed-max/unic
 private val PillLabelStyle = uniconStyle(13f, FontWeight.Bold, 16f / 13f)
 private val SectionHeadingStyle = UniconText.title22.copy(lineHeight = 31.sp)
 private val SettingsTitle14Style = UniconText.title15.copy(fontSize = 14.sp, lineHeight = 18.sp)
+private val SettingsTitle15Style = UniconText.title15.copy(lineHeight = 19.sp)
 private val SettingsBody12Style = UniconText.body12.copy(lineHeight = 14.sp)
 
 @Composable
@@ -316,7 +317,7 @@ fun SettingsScreen(
     val densityLabel = stringResource(
         if (outputSize <= 144) R.string.density_xxhdpi else R.string.density_xxxhdpi
     )
-    val aiCircleColor = MaterialTheme.colorScheme.surface
+    val aiCircleColor = MaterialTheme.colorScheme.primary
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -363,7 +364,7 @@ fun SettingsScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Key,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -373,7 +374,7 @@ fun SettingsScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.settings_ai_title),
-                                style = UniconText.title15,
+                                style = SettingsTitle15Style,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -450,7 +451,7 @@ fun SettingsScreen(
                     Icon(
                         imageVector = Icons.Rounded.AutoAwesome,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
                     )
                     Column(
@@ -619,13 +620,13 @@ fun SettingsScreen(
                         modifier = Modifier
                             .size(42.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
+                            .background(MaterialTheme.colorScheme.secondaryContainer),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.FolderZip,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -635,7 +636,7 @@ fun SettingsScreen(
                     ) {
                         Text(
                             text = stringResource(R.string.settings_backup_title),
-                            style = UniconText.title15,
+                            style = SettingsTitle15Style,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
