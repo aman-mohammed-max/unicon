@@ -419,12 +419,12 @@ fun IconDirectionScreen(
             stringResource(R.string.icon_direction_custom_palette_fallback)
         }
     } else {
-        stringResource(R.string.icon_direction_palette_tones, paletteName(draft.palette).lowercase())
+        paletteName(draft.palette).lowercase()
     }
     val shapeWord = when (draft.shapeOption) {
-        PromptShapeOption.ROUND -> stringResource(R.string.icon_direction_shape_rounded)
-        PromptShapeOption.ROUNDED_SQUARE -> stringResource(R.string.icon_direction_shape_rounded_square)
-        PromptShapeOption.SQUIRCLE -> stringResource(R.string.icon_direction_shape_squircle)
+        PromptShapeOption.ROUND -> stringResource(R.string.icon_direction_shape_rounded_slot)
+        PromptShapeOption.ROUNDED_SQUARE -> stringResource(R.string.icon_direction_shape_rounded_square_slot)
+        PromptShapeOption.SQUIRCLE -> stringResource(R.string.icon_direction_shape_squircle_slot)
     }
 
     val annotatedPrompt = buildAnnotatedString {
@@ -432,8 +432,10 @@ fun IconDirectionScreen(
         appendPromptSlot(PromptSlot.FINISH, finishWord, scheme.primary)
         append(middle)
         appendPromptSlot(PromptSlot.PALETTE, paletteWord, scheme.primary)
+        append(stringResource(R.string.icon_direction_prompt_tones_suffix))
         append(andWord)
         appendPromptSlot(PromptSlot.SHAPE, shapeWord, scheme.primary)
+        append(stringResource(R.string.icon_direction_prompt_shapes_suffix))
         append(suffix)
     }
 
@@ -620,7 +622,7 @@ private fun IconFamilyStudy() {
             iconSize = 29.dp,
             silhouetteColor = scheme.onPrimary,
             glyphColor = scheme.primary,
-            silhouetteShape = ScallopedShape(lobes = 8, depthFraction = 0.14f),
+            silhouetteShape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
             rotation = -8f,
             modifier = Modifier
                 .offset(x = (119f * scale).dp, y = (137f * scale).dp)

@@ -30,8 +30,12 @@
     <string name="icon_direction_prompt_middle">", with "</string>
     <string name="icon_direction_prompt_and">" and "</string>
     <string name="icon_direction_prompt_suffix">.</string>
-    <string name="icon_direction_palette_tones">%1$s tones</string>
-    <string name="icon_direction_custom_palette_fallback">custom tones</string>
+    <string name="icon_direction_prompt_tones_suffix">" tones"</string>
+    <string name="icon_direction_prompt_shapes_suffix">" shapes"</string>
+    <string name="icon_direction_custom_palette_fallback">custom</string>
+    <string name="icon_direction_shape_rounded_slot">rounded</string>
+    <string name="icon_direction_shape_rounded_square_slot">rounded square</string>
+    <string name="icon_direction_shape_squircle_slot">squircle</string>
     <string name="icon_direction_shape_rounded">rounded shapes</string>
     <string name="icon_direction_shape_rounded_square">rounded square shapes</string>
     <string name="icon_direction_shape_squircle">squircle shapes</string>
