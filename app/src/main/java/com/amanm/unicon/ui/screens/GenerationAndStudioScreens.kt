@@ -1846,9 +1846,10 @@ private fun WallpaperPreviewCard(
             IconSampleArtwork(
                 size = 72.dp,
                 shape = previewClipShape(shape, 72.dp, cornerSoftness),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                 fallbackIcon = Icons.Rounded.PhotoCamera,
-                iconSize = glyphSize
+                iconSize = glyphSize,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer
             )
             Spacer(Modifier.height(8.dp))
             Text(
@@ -2039,7 +2040,7 @@ fun BatchStyleScreen(
                     Icon(
                         imageVector = Icons.Rounded.Palette,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
                     )
                     Column(
@@ -2132,7 +2133,7 @@ fun BatchStyleScreen(
                                 color = if (selected) {
                                     MaterialTheme.colorScheme.onPrimaryContainer
                                 } else {
-                                    MaterialTheme.colorScheme.onSurface
+                                    MaterialTheme.colorScheme.onSurfaceVariant
                                 },
                                 maxLines = 1
                             )

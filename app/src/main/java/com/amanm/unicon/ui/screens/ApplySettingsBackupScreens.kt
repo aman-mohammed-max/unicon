@@ -1106,6 +1106,7 @@ fun ImportBackupScreen(
                             title = stringResource(R.string.import_keep_both_title),
                             subtitle = stringResource(R.string.import_keep_both_subtitle),
                             leadingIcon = Icons.Rounded.ContentCopy,
+                            leadingTint = MaterialTheme.colorScheme.primary,
                             onClick = { onSelectStrategy(BackupConflictStrategy.KEEP_BOTH) },
                             trailing = {
                                 SelectionControl(
@@ -1118,6 +1119,7 @@ fun ImportBackupScreen(
                             title = stringResource(R.string.import_replace_title),
                             subtitle = stringResource(R.string.import_replace_subtitle),
                             leadingIcon = Icons.Rounded.Sync,
+                            leadingTint = MaterialTheme.colorScheme.primary,
                             onClick = { onSelectStrategy(BackupConflictStrategy.REPLACE_EXISTING) },
                             trailing = {
                                 SelectionControl(
