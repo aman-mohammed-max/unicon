@@ -30,7 +30,7 @@
     <string name="skills_add_file_title">Choose a file</string>
     <string name="skills_add_file_subtitle">Open a Markdown file</string>
     <string name="skills_add_link_label">Import from a link</string>
-    <string name="skills_add_link_placeholder">Paste a skill URL</string>
+    <string name="skills_add_link_placeholder">https://example.com/soft-clay.md</string>
     <string name="skills_add_review_link">Review linked skill</string>
     <string name="skills_add_fetching">Fetching…</string>
     <string name="skills_action_cancel">Cancel</string>
