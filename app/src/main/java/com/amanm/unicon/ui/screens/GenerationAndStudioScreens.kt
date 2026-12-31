@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -383,7 +384,7 @@ private fun FilterPill(
             style = uniconStyle(
                 size = 13f,
                 weight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                lineHeightPercent = 1.25f
+                lineHeightPercent = 16f / 13f
             ),
             color = if (selected) {
                 MaterialTheme.colorScheme.onPrimaryContainer
@@ -940,7 +941,7 @@ private fun StudioTopBar(
             size = 40.dp,
             iconSize = 20.dp,
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -994,7 +995,8 @@ private fun StudioGridCell(
                 )
                 Box(
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .align(Alignment.TopEnd)
+                        .offset(x = 2.dp, y = (-2).dp)
                         .size(24.dp)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.primary),
@@ -1011,11 +1013,11 @@ private fun StudioGridCell(
         }
         Text(
             text = entry.label,
-            style = if (selected) {
-                UniconText.body12Bold
-            } else {
-                UniconText.body12Medium
-            },
+            style = uniconStyle(
+                size = 12f,
+                weight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                lineHeightPercent = 15f / 12f
+            ),
             color = if (selected) {
                 MaterialTheme.colorScheme.primary
             } else {
@@ -1338,7 +1340,7 @@ fun PackStudioScreen(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.studio_apply_pack),
-                        style = UniconText.title15,
+                        style = UniconText.title15.copy(lineHeight = 19.sp),
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                 }
