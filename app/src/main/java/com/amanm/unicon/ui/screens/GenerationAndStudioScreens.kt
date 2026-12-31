@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,6 +31,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -47,6 +49,7 @@ import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
@@ -93,6 +96,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
@@ -129,11 +133,31 @@ import com.amanm.unicon.ui.theme.ScallopedShape
 import com.amanm.unicon.ui.theme.UniconText
 import com.amanm.unicon.ui.theme.uniconStyle
 import java.io.File
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 private val PastelGlyph = Color(0xFF1E0A2B)
 private val DarkWallpaperColor = Color(0xFF1E0A2B)
 private val DarkWallpaperContent = Color(0xFFF6EAFF)
+
+private val ProgressLoadingStar = GenericShape { size, _ ->
+    val centerX = size.width / 2f
+    val centerY = size.height / 2f
+    val outerRadius = minOf(centerX, centerY)
+    val innerRadius = outerRadius * 0.83f
+    val path = Path()
+    for (point in 0 until 20) {
+        val angle = -PI / 2.0 + (2.0 * PI * point) / 20.0
+        val radius = if (point % 2 == 0) outerRadius else innerRadius
+        val x = centerX + (radius * cos(angle)).toFloat()
+        val y = centerY + (radius * sin(angle)).toFloat()
+        if (point == 0) path.moveTo(x, y) else path.lineTo(x, y)
+    }
+    path.close()
+    path
+}
 
 private val StreamTileColors = listOf(
     Color(0xFFE6C2FF),
@@ -144,6 +168,17 @@ private val StreamTileColors = listOf(
     Color(0xFFFFD6E7),
     Color(0xFFE9D4F5),
     Color(0xFFE9D4F5)
+)
+
+private val StreamGlyphColors = listOf(
+    Color(0xFF210538),
+    Color(0xFF2C2000),
+    Color(0xFF280D3C),
+    Color(0xFF0A165E),
+    Color(0xFF0B3D20),
+    Color(0xFF310B1F),
+    Color(0xFF836897),
+    Color(0xFF836897)
 )
 
 private data class StudioGridPalette(
@@ -187,6 +222,14 @@ private val RedesignColorOptions = listOf(
     Color(0xFFC6F4D6),
     Color(0xFFFFD6E7),
     Color(0xFFD7E3FF)
+)
+
+private val RedesignGlyphOptions = listOf(
+    Color(0xFF2C2000),
+    Color(0xFF210538),
+    Color(0xFF0B3D20),
+    Color(0xFF310B1F),
+    Color(0xFF0A165E)
 )
 
 private data class StudioGridEntry(
@@ -312,7 +355,15 @@ private fun PromptPill(
             tint = fg,
             modifier = Modifier.size(16.dp)
         )
-        Text(text = text, style = UniconText.body13Medium, color = fg)
+        Text(
+            text = text,
+            style = uniconStyle(
+                size = 13f,
+                weight = FontWeight.Bold,
+                lineHeightPercent = 16f / 13f
+            ),
+            color = fg
+        )
     }
 }
 
@@ -349,7 +400,7 @@ private fun FilterPill(
             style = uniconStyle(
                 size = 13f,
                 weight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                lineHeightPercent = 1.25f
+                lineHeightPercent = 16f / 13f
             ),
             color = if (selected) {
                 MaterialTheme.colorScheme.onPrimaryContainer
@@ -401,7 +452,7 @@ private fun InstalledAppsFilterPill(
             style = uniconStyle(
                 size = 14f,
                 weight = FontWeight.Medium,
-                lineHeightPercent = 1.2f,
+                lineHeightPercent = 16f / 14f,
                 display = false
             ),
             color = contentColor
@@ -456,6 +507,7 @@ fun GeneratingPackScreen(
     state: UniconUiState,
     onConfirmStopAndKeep: () -> Unit
 ) {
+    val scheme = MaterialTheme.colorScheme
     val gen = state.generation
     val total = if (gen.totalCount > 0) gen.totalCount else state.draft.selectedPackages.size
     val completed = gen.completedCount.coerceIn(0, total.coerceAtLeast(0))
@@ -546,31 +598,37 @@ fun GeneratingPackScreen(
                                 Text(
                                     text = stringResource(R.string.gen_designing_pack, packName),
                                     style = UniconText.body13Medium.copy(lineHeight = 15.sp),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = scheme.onPrimaryContainer
                                 )
                             }
-                            ScallopedEmblem(
-                                icon = Icons.Rounded.AutoAwesome,
-                                size = 64.dp,
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                                iconScale = 26f / 64f,
-                                depthFraction = 0.14f
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(64.dp)
+                                    .clip(ProgressLoadingStar)
+                                    .background(scheme.primary),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.AutoAwesome,
+                                    contentDescription = null,
+                                    tint = scheme.onPrimary,
+                                    modifier = Modifier.size(26.dp)
+                                )
+                            }
                         }
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(10.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surface)
+                                .background(scheme.surface)
                         ) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth(progress.coerceIn(0f, 1f))
                                     .height(10.dp)
                                     .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primary)
+                                    .background(scheme.primary)
                             )
                         }
                     }
@@ -607,7 +665,7 @@ fun GeneratingPackScreen(
                             bottomEnd = 24.dp
                         ),
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        iconTint = MaterialTheme.colorScheme.onSurfaceVariant
+                        iconTint = MaterialTheme.colorScheme.outline
                     )
                 }
 
@@ -657,7 +715,6 @@ fun GeneratingPackScreen(
                                             Box(
                                                 modifier = Modifier
                                                     .size(72.dp)
-                                                    .alpha(if (index >= 6) 0.6f else 1f)
                                                     .clip(CircleShape)
                                                     .background(StreamTileColors[index]),
                                                 contentAlignment = Alignment.Center
@@ -665,7 +722,7 @@ fun GeneratingPackScreen(
                                                 Icon(
                                                     imageVector = streamIcons[index],
                                                     contentDescription = null,
-                                                    tint = PastelGlyph,
+                                                    tint = StreamGlyphColors[index],
                                                     modifier = Modifier.size(32.dp)
                                                 )
                                             }
@@ -810,6 +867,15 @@ fun GenerationPausedScreen(
                         title = stringResource(R.string.paused_unfinished, missingCount),
                         subtitle = missingSubtitle,
                         leadingIcon = Icons.Rounded.Refresh,
+                        leadingTint = MaterialTheme.colorScheme.primary,
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
                         onClick = onRetryMissing
                     )
                 }
@@ -891,7 +957,7 @@ private fun StudioTopBar(
             size = 40.dp,
             iconSize = 20.dp,
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -945,7 +1011,8 @@ private fun StudioGridCell(
                 )
                 Box(
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .align(Alignment.TopEnd)
+                        .offset(x = 2.dp, y = (-2).dp)
                         .size(24.dp)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.primary),
@@ -962,11 +1029,11 @@ private fun StudioGridCell(
         }
         Text(
             text = entry.label,
-            style = if (selected) {
-                UniconText.body12Bold
-            } else {
-                UniconText.body12Medium
-            },
+            style = uniconStyle(
+                size = 12f,
+                weight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                lineHeightPercent = 15f / 12f
+            ),
             color = if (selected) {
                 MaterialTheme.colorScheme.primary
             } else {
@@ -1289,7 +1356,7 @@ fun PackStudioScreen(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.studio_apply_pack),
-                        style = UniconText.title15,
+                        style = UniconText.title15.copy(lineHeight = 19.sp),
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                 }
@@ -1321,7 +1388,9 @@ fun RedesignIconScreen(
         ?.takeIf { it.isNotBlank() }
         ?: icon?.imagePath.orEmpty()
     val previewPath = if (holdCompareOriginal) icon?.imagePath.orEmpty() else selectedPath
-    val previewColor = RedesignColorOptions[selectedColorIndex.coerceIn(0, RedesignColorOptions.lastIndex)]
+    val previewColorIndex = selectedColorIndex.coerceIn(0, RedesignColorOptions.lastIndex)
+    val previewColor = RedesignColorOptions[previewColorIndex]
+    val previewGlyph = RedesignGlyphOptions[previewColorIndex]
     val fallbackName = stringResource(R.string.redesign_fallback_name)
     val iconName = icon?.appLabel?.takeIf { it.isNotBlank() } ?: fallbackName
     val autoDescribeText = if (state.redesignAutoDescribing) {
@@ -1404,8 +1473,9 @@ fun RedesignIconScreen(
                         ) {
                             IconSampleArtwork(
                                 size = 144.dp,
-                                shape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
+                                shape = ProgressLoadingStar,
                                 containerColor = previewColor,
+                                contentColor = previewGlyph,
                                 fallbackIcon = Icons.Rounded.PhotoCamera,
                                 iconSize = 64.dp,
                                 imagePath = previewPath,
@@ -1551,7 +1621,7 @@ fun RedesignIconScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.PhotoCamera,
                                         contentDescription = null,
-                                        tint = PastelGlyph,
+                                        tint = RedesignGlyphOptions[index],
                                         modifier = Modifier.size(24.dp)
                                     )
                                 }
@@ -1573,13 +1643,15 @@ fun RedesignIconScreen(
                     modifier = Modifier.weight(1f),
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     contentColor = MaterialTheme.colorScheme.onSurface,
-                    height = 56.dp
+                    height = 56.dp,
+                    textStyle = UniconText.title15.copy(lineHeight = 19.sp)
                 )
                 BoldPillButton(
                     text = stringResource(R.string.redesign_use_icon),
                     onClick = onCommitIcon,
                     modifier = Modifier.weight(1f),
-                    height = 56.dp
+                    height = 56.dp,
+                    textStyle = UniconText.title15.copy(lineHeight = 19.sp)
                 )
             }
         }
@@ -1597,6 +1669,7 @@ fun ChooseVariationScreen(
     onGenerateMore: () -> Unit,
     onApplySelected: () -> Unit
 ) {
+    val scheme = MaterialTheme.colorScheme
     val pack = state.currentPack
     val icon = state.currentIcon
     val candidatePaths = state.redesignCandidatePaths
@@ -1652,11 +1725,12 @@ fun ChooseVariationScreen(
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                     contentAlignment = Alignment.Center
                 ) {
-                    Box(modifier = Modifier.rotate(-5f)) {
+                    Box(modifier = Modifier.rotate(5f)) {
                         IconSampleArtwork(
                             size = 178.dp,
                             shape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            containerColor = scheme.tertiaryContainer,
+                            contentColor = scheme.onTertiaryContainer,
                             fallbackIcon = Icons.Rounded.PhotoCamera,
                             iconSize = 84.dp,
                             imagePath = selectedPath,
@@ -1678,14 +1752,20 @@ fun ChooseVariationScreen(
                             else -> RoundedCornerShape(17.dp)
                         }
                         val slotColor = if (slot == 1) {
-                            MaterialTheme.colorScheme.tertiaryContainer
+                            scheme.tertiaryContainer
                         } else {
-                            MaterialTheme.colorScheme.primaryContainer
+                            scheme.primaryContainer
+                        }
+                        val slotContentColor = if (slot == 1) {
+                            scheme.onTertiaryContainer
+                        } else {
+                            scheme.onPrimaryContainer
                         }
                         IconSampleArtwork(
                             size = 68.dp,
                             shape = slotShape,
                             containerColor = slotColor,
+                            contentColor = slotContentColor,
                             fallbackIcon = Icons.Rounded.PhotoCamera,
                             iconSize = 32.dp,
                             imagePath = path,
@@ -2129,7 +2209,7 @@ private fun InstalledAppRow(
         Icon(
             imageVector = appGlyph(app),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurface,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(24.dp)
         )
         Column(
@@ -2216,7 +2296,7 @@ fun InstalledAppsScreen(
                         size = 40.dp,
                         iconSize = 20.dp,
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        tint = MaterialTheme.colorScheme.onSurface
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             )
@@ -2303,7 +2383,7 @@ fun InstalledAppsScreen(
                 icon = Icons.Rounded.AutoAwesome,
                 iconSize = 22.dp,
                 iconGap = 10.dp,
-                textStyle = UniconText.body16Medium
+                textStyle = UniconText.body16Medium.copy(lineHeight = 19.sp)
             )
         }
     }
@@ -2321,6 +2401,7 @@ fun PackOptionsScreen(
     onExport: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val scheme = MaterialTheme.colorScheme
     val pack = state.currentPack
     var nameText by remember(pack?.name) { mutableStateOf(pack?.name.orEmpty()) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -2351,14 +2432,16 @@ fun PackOptionsScreen(
                     IconSampleArtwork(
                         size = 82.dp,
                         shape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        containerColor = scheme.tertiaryContainer,
+                        contentColor = scheme.onTertiaryContainer,
                         fallbackIcon = Icons.Rounded.PhotoCamera,
                         iconSize = 39.dp
                     )
                     IconSampleArtwork(
                         size = 70.dp,
                         shape = CircleShape,
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        containerColor = scheme.primaryContainer,
+                        contentColor = scheme.onPrimaryContainer,
                         fallbackIcon = Icons.Rounded.Call,
                         iconSize = 33.dp
                     )
@@ -2376,18 +2459,45 @@ fun PackOptionsScreen(
                         title = stringResource(R.string.options_duplicate_title),
                         subtitle = stringResource(R.string.options_duplicate_subtitle),
                         leadingIcon = Icons.Rounded.ContentCopy,
+                        leadingTint = scheme.primary,
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = null,
+                                tint = scheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
                         onClick = onDuplicate
                     )
                     GroupedSettingRow(
                         title = stringResource(R.string.options_export_title),
                         subtitle = stringResource(R.string.options_export_subtitle),
                         leadingIcon = Icons.Rounded.IosShare,
+                        leadingTint = scheme.primary,
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = null,
+                                tint = scheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
                         onClick = onExport
                     )
                     GroupedSettingRow(
                         title = stringResource(R.string.options_delete_title),
                         subtitle = stringResource(R.string.options_delete_subtitle),
                         leadingIcon = Icons.Rounded.Delete,
+                        leadingTint = scheme.primary,
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = null,
+                                tint = scheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
                         onClick = { showDeleteDialog = true }
                     )
                 }

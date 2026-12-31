@@ -20,7 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material.icons.rounded.Chat
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.CloudOff
@@ -65,7 +65,6 @@ import com.amanm.unicon.ui.components.PrimaryActionButton
 import com.amanm.unicon.ui.components.ScallopedEmblem
 import com.amanm.unicon.ui.components.SecondaryTextAction
 import com.amanm.unicon.ui.components.SelectionControl
-import com.amanm.unicon.ui.components.UniconChevron
 import com.amanm.unicon.ui.components.UniconField
 import com.amanm.unicon.ui.theme.UniconText
 import com.amanm.unicon.ui.theme.uniconStyle
@@ -75,7 +74,9 @@ private class ApiKeyVisualTransformation : VisualTransformation {
         val secret = text.text
         val suffixLength = minOf(4, secret.length)
         val hiddenLength = secret.length - suffixLength
-        val prefix = "•••• •••• •••• "
+        // Leave this empty so UniconField can show the masked-key placeholder
+        // without drawing transformed bullets underneath it.
+        val prefix = if (secret.isEmpty()) "" else "•••• •••• •••• "
         val display = prefix + secret.takeLast(suffixLength)
 
         return TransformedText(
@@ -181,12 +182,16 @@ fun AiConnectionScreen(
                         title = stringResource(R.string.provider_row_image_model_title),
                         subtitle = stringResource(R.string.provider_row_image_model_subtitle),
                         leadingIcon = Icons.Rounded.PhotoCamera,
+                        leadingTint = MaterialTheme.colorScheme.primary,
+                        trailing = { ProviderChevron() },
                         onClick = onManageProvider
                     )
                     GroupedSettingRow(
                         title = stringResource(R.string.provider_row_change_provider_title),
                         subtitle = stringResource(R.string.provider_row_change_provider_subtitle),
                         leadingIcon = Icons.Rounded.Sync,
+                        leadingTint = MaterialTheme.colorScheme.primary,
+                        trailing = { ProviderChevron() },
                         onClick = onChooseApiProvider
                     )
                 }
@@ -338,6 +343,7 @@ fun ChooseProviderScreen(
                             } else {
                                 providerOptionIcon(kind)
                             },
+                            leadingTint = MaterialTheme.colorScheme.primary,
                             leadingContent = if (kind == AiProviderKind.CUSTOM) {
                                 {
                                     Box(
@@ -360,7 +366,7 @@ fun ChooseProviderScreen(
                                 if (isSelected) {
                                     SelectionControl(selected = true)
                                 } else {
-                                    UniconChevron()
+                                    ProviderChevron()
                                 }
                             }
                         )
@@ -395,7 +401,7 @@ private fun providerOptionSubtitle(kind: AiProviderKind): String =
     }
 
 private fun providerOptionIcon(kind: AiProviderKind): ImageVector = when (kind) {
-    AiProviderKind.CHATGPT -> Icons.Rounded.Chat
+    AiProviderKind.CHATGPT -> Icons.AutoMirrored.Rounded.Chat
     AiProviderKind.OPENAI -> Icons.Rounded.AutoAwesome
     AiProviderKind.GEMINI -> Icons.Rounded.Category
     AiProviderKind.ANTHROPIC -> Icons.Rounded.Edit
@@ -538,6 +544,8 @@ fun ProviderSetupScreen(
                         title = stringResource(R.string.provider_row_connection_test_title),
                         subtitle = connectionTestSubtitle,
                         leadingIcon = Icons.Rounded.Sync,
+                        leadingTint = MaterialTheme.colorScheme.primary,
+                        trailing = { if (!state.setupTesting) ProviderChevron() },
                         onClick = if (state.setupTesting) null else onTestConnection
                     )
                 }
@@ -653,6 +661,7 @@ fun ConnectionVerifiedScreen(
                             stringResource(R.string.provider_state_unavailable_text_only)
                         },
                         leadingIcon = Icons.Rounded.PhotoCamera,
+                        leadingTint = MaterialTheme.colorScheme.primary,
                         trailing = {
                             if (state.verifiedSupportsImages) {
                                 ProviderVerifiedCheck()
@@ -667,6 +676,7 @@ fun ConnectionVerifiedScreen(
                             stringResource(R.string.provider_state_unavailable)
                         },
                         leadingIcon = Icons.Rounded.Edit,
+                        leadingTint = MaterialTheme.colorScheme.primary,
                         trailing = {
                             if (state.verifiedSupportsText) {
                                 ProviderVerifiedCheck()
@@ -701,6 +711,16 @@ private fun ProviderVerifiedCheck() {
         contentDescription = null,
         tint = MaterialTheme.colorScheme.primary,
         modifier = Modifier.size(24.dp)
+    )
+}
+
+@Composable
+private fun ProviderChevron() {
+    Icon(
+        imageVector = Icons.Rounded.ChevronRight,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(20.dp)
     )
 }
 
@@ -762,6 +782,8 @@ fun ManageProviderScreen(
                             title = stringResource(R.string.provider_row_image_model_title),
                             subtitle = stringResource(R.string.provider_row_image_model_manage_subtitle),
                             leadingIcon = Icons.Rounded.PhotoCamera,
+                            leadingTint = MaterialTheme.colorScheme.primary,
+                            trailing = { ProviderChevron() },
                             onClick = { onEditSetup(active.kind) }
                         )
                     }
@@ -769,6 +791,8 @@ fun ManageProviderScreen(
                         title = stringResource(R.string.provider_row_switch_provider_title),
                         subtitle = stringResource(R.string.provider_row_switch_provider_subtitle),
                         leadingIcon = Icons.Rounded.Sync,
+                        leadingTint = MaterialTheme.colorScheme.primary,
+                        trailing = { ProviderChevron() },
                         onClick = onSwitchProvider
                     )
                     if (active != null) {
@@ -776,6 +800,8 @@ fun ManageProviderScreen(
                             title = stringResource(R.string.provider_row_disconnect_title),
                             subtitle = stringResource(R.string.provider_row_disconnect_subtitle),
                             leadingIcon = Icons.Rounded.CloudOff,
+                            leadingTint = MaterialTheme.colorScheme.primary,
+                            trailing = { ProviderChevron() },
                             onClick = { confirmDisconnect = true }
                         )
                     }
@@ -891,14 +917,7 @@ fun ConnectionPausedScreen(
                         subtitle = stringResource(R.string.provider_row_ai_provider_subtitle),
                         leadingIcon = Icons.Rounded.Settings,
                         leadingTint = MaterialTheme.colorScheme.primary,
-                        trailing = {
-                            Icon(
-                                imageVector = Icons.Rounded.ChevronRight,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        },
+                        trailing = { ProviderChevron() },
                         onClick = onReconnect
                     )
                 }

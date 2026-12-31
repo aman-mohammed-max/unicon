@@ -96,7 +96,18 @@ private const val UNICON_GITHUB_URL = "https://github.com/aman-mohammed-max/unic
 private val PillLabelStyle = uniconStyle(13f, FontWeight.Bold, 16f / 13f)
 private val SectionHeadingStyle = UniconText.title22.copy(lineHeight = 31.sp)
 private val SettingsTitle14Style = UniconText.title15.copy(fontSize = 14.sp, lineHeight = 18.sp)
+private val SettingsTitle15Style = UniconText.title15.copy(lineHeight = 19.sp)
 private val SettingsBody12Style = UniconText.body12.copy(lineHeight = 14.sp)
+
+@Composable
+private fun PrimaryChevron() {
+    Icon(
+        imageVector = Icons.Rounded.ChevronRight,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(20.dp)
+    )
+}
 
 @Composable
 private fun fallbackLaunchers(): List<LauncherOptionInfo> = listOf(
@@ -190,18 +201,19 @@ fun ApplyAndSaveScreen(
                             title = launcher.displayName,
                             subtitle = launcherSubtitleText(launcher),
                             leadingIcon = launcherIcon(launcher.packageName),
+                            leadingTint = MaterialTheme.colorScheme.primary,
                             onClick = { onApplyLauncher(launcher) },
-                            trailing = if (launcher.isActive) {
-                                {
+                            trailing = {
+                                if (launcher.isActive) {
                                     Icon(
                                         imageVector = Icons.Rounded.Check,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(24.dp)
                                     )
+                                } else {
+                                    PrimaryChevron()
                                 }
-                            } else {
-                                null
                             }
                         )
                     }
@@ -217,6 +229,8 @@ fun ApplyAndSaveScreen(
                         title = stringResource(R.string.save_zip_title),
                         subtitle = stringResource(R.string.save_zip_subtitle),
                         leadingIcon = Icons.Rounded.FolderZip,
+                        leadingTint = MaterialTheme.colorScheme.primary,
+                        trailing = { PrimaryChevron() },
                         onClick = onSaveZipImages
                     )
                 }
@@ -303,7 +317,7 @@ fun SettingsScreen(
     val densityLabel = stringResource(
         if (outputSize <= 144) R.string.density_xxhdpi else R.string.density_xxxhdpi
     )
-    val aiCircleColor = MaterialTheme.colorScheme.surface
+    val aiCircleColor = MaterialTheme.colorScheme.primary
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -350,7 +364,7 @@ fun SettingsScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Key,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -360,7 +374,7 @@ fun SettingsScreen(
                         ) {
                             Text(
                                 text = stringResource(R.string.settings_ai_title),
-                                style = UniconText.title15,
+                                style = SettingsTitle15Style,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -437,7 +451,7 @@ fun SettingsScreen(
                     Icon(
                         imageVector = Icons.Rounded.AutoAwesome,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
                     )
                     Column(
@@ -606,13 +620,13 @@ fun SettingsScreen(
                         modifier = Modifier
                             .size(42.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
+                            .background(MaterialTheme.colorScheme.secondaryContainer),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.FolderZip,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -622,7 +636,7 @@ fun SettingsScreen(
                     ) {
                         Text(
                             text = stringResource(R.string.settings_backup_title),
-                            style = UniconText.title15,
+                            style = SettingsTitle15Style,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -757,6 +771,7 @@ fun BackupAndOpenSourceScreen(
                     icon = Icons.Rounded.Code,
                     title = stringResource(R.string.backup_github_title),
                     subtitle = stringResource(R.string.backup_github_subtitle),
+                    iconTint = MaterialTheme.colorScheme.primary,
                     showChevron = true,
                     onClick = { openUrl(UNICON_GITHUB_URL) }
                 )
@@ -766,6 +781,7 @@ fun BackupAndOpenSourceScreen(
                     icon = Icons.Rounded.Info,
                     title = stringResource(R.string.backup_version_title, BuildConfig.VERSION_NAME),
                     subtitle = stringResource(R.string.backup_version_subtitle),
+                    iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
                     showChevron = false,
                     onClick = null
                 )
@@ -831,7 +847,9 @@ private fun BackupStackRow(
                 )
                 Text(
                     text = subtitle,
-                    style = UniconText.body12,
+                    style = UniconText.body12.copy(
+                        lineHeight = if (index == 0) 15.sp else 14.sp
+                    ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -852,6 +870,7 @@ private fun OpenSourceRow(
     index: Int,
     count: Int,
     icon: ImageVector,
+    iconTint: Color,
     title: String,
     subtitle: String,
     showChevron: Boolean,
@@ -876,7 +895,7 @@ private fun OpenSourceRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
+                tint = iconTint,
                 modifier = Modifier.size(20.dp)
             )
             Column(

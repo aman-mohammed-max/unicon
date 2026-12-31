@@ -104,11 +104,10 @@ private val WelcomeHeroPill1 = Color(0xFF37194E)
 private val WelcomeHeroBlob = Color(0xFF67249B)
 private val WelcomeHeroPill2 = Color(0xFF2C1340)
 private val WelcomeHeroStar = Color(0xFFDDA8FF)
-private val WelcomeOnStar = Color(0xFF220538)
+private val WelcomeOnStar = Color(0xFF1E0A2B)
 private val WelcomeOnSurface = Color(0xFFF6EAFF)
 private val WelcomeOnSurfaceVariant = Color(0xFFCEB3E0)
 private val WelcomeTitleChipBg = Color(0xFF37194E)
-private val WelcomeTitleChipText = Color(0xFFDDA8FF)
 private val WelcomeKeyCircleBg = Color(0xFF37194E)
 
 private val WelcomeTitleStyle = uniconStyle(
@@ -253,7 +252,7 @@ private fun WelcomeHero(
         WelcomeHeroTile(
             icon = Icons.Rounded.MusicNote,
             background = Color(0xFFC6F4D6),
-            tint = Color(0xFF0A361D),
+            tint = Color(0xFF0B3D20),
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier
                 .offset(x = w * (46f / 412f), y = h * (292f / 476f)),
@@ -262,7 +261,7 @@ private fun WelcomeHero(
         WelcomeHeroTile(
             icon = Icons.Rounded.ChatBubble,
             background = Color(0xFFE6C2FF),
-            tint = Color(0xFF210538),
+            tint = Color(0xFF1E0A2B),
             shape = CircleShape,
             modifier = Modifier
                 .offset(x = w * (294f / 412f), y = h * (288f / 476f)),
@@ -338,7 +337,7 @@ private fun WelcomeThumbZone(
                     Text(
                         text = openSource,
                         style = WelcomeChipTextStyle,
-                        color = WelcomeTitleChipText
+                        color = WelcomeHeroStar
                     )
                 }
             }
@@ -412,6 +411,12 @@ fun MyPacksScreen(
     val searchPlaceholder = stringResource(R.string.my_packs_search_placeholder)
     val newPack = stringResource(R.string.my_packs_new_pack)
     val importDescription = stringResource(R.string.cd_import_pack_backup)
+    val searchTextStyle = uniconStyle(
+        size = 15f,
+        weight = FontWeight.Normal,
+        lineHeightPercent = 18f / 15f,
+        display = false
+    )
 
     Box(
         modifier = Modifier
@@ -460,7 +465,7 @@ fun MyPacksScreen(
                         if (state.librarySearchQuery.isEmpty()) {
                             Text(
                                 text = searchPlaceholder,
-                                style = UniconText.body15,
+                                style = searchTextStyle,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -469,7 +474,7 @@ fun MyPacksScreen(
                             onValueChange = onSearchChange,
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
-                            textStyle = UniconText.body15.copy(
+                            textStyle = searchTextStyle.copy(
                                 color = MaterialTheme.colorScheme.onSurface
                             ),
                             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary)
@@ -537,7 +542,8 @@ fun MyPacksScreen(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .navigationBarsPadding()
-                .padding(end = 16.dp, bottom = 16.dp)
+                .padding(end = 32.dp, bottom = 16.dp)
+                .width(144.dp)
                 .height(56.dp),
             shape = CircleShape,
             contentPadding = PaddingValues(horizontal = 20.dp),
@@ -554,7 +560,11 @@ fun MyPacksScreen(
             Spacer(Modifier.width(10.dp))
             Text(
                 text = newPack,
-                style = UniconText.title15
+                style = uniconStyle(
+                    size = 15f,
+                    weight = FontWeight.Bold,
+                    lineHeightPercent = 19f / 15f
+                )
             )
         }
     }
@@ -614,14 +624,16 @@ private fun MyPacksTopBar(
                 onClick = onOpenAiKey,
                 contentDescription = aiDescription,
                 size = 40.dp,
-                iconSize = 20.dp
+                iconSize = 20.dp,
+                tint = MaterialTheme.colorScheme.primary
             )
             CircleIconButton(
                 icon = Icons.Rounded.Settings,
                 onClick = onOpenSettings,
                 contentDescription = settingsDescription,
                 size = 40.dp,
-                iconSize = 20.dp
+                iconSize = 20.dp,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -645,7 +657,11 @@ private fun PackLibraryCard(
     } else {
         MaterialTheme.colorScheme.onSurface
     }
-    val variantColor = contentColor.copy(alpha = 0.78f)
+    val variantColor = if (firstCard) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
     val isActive = !pack.activeLauncher.isNullOrBlank()
     val statusText = if (isActive) {
         stringResource(R.string.pack_status_active)
@@ -688,9 +704,9 @@ private fun PackLibraryCard(
                         Text(
                             text = countText,
                             style = uniconStyle(
-                                size = 28f,
+                                size = 32f,
                                 weight = FontWeight.Bold,
-                                lineHeightPercent = 34f / 28f
+                                lineHeightPercent = 34f / 32f
                             ),
                             color = contentColor
                         )
@@ -699,7 +715,7 @@ private fun PackLibraryCard(
                             style = uniconStyle(
                                 size = 13f,
                                 weight = FontWeight.Normal,
-                                lineHeightPercent = 16f / 13f,
+                                lineHeightPercent = 15f / 13f,
                                 display = false
                             ),
                             color = variantColor,
@@ -725,26 +741,25 @@ private fun PackLibraryCard(
                         .clip(CircleShape)
                         .background(
                             if (isActive) {
-                                LocalUniconColors.current.successContainer
+                                MaterialTheme.colorScheme.primary
                             } else {
                                 LocalUniconColors.current.surfaceHigh
                             }
                         )
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = statusText,
                         style = uniconStyle(
                             size = 12f,
-                            weight = FontWeight.Medium,
+                            weight = FontWeight.Bold,
                             lineHeightPercent = 1.25f,
-                            display = false
                         ),
                         color = if (isActive) {
-                            LocalUniconColors.current.success
+                            MaterialTheme.colorScheme.onPrimary
                         } else {
-                            MaterialTheme.colorScheme.onSurface
+                            MaterialTheme.colorScheme.onSurfaceVariant
                         }
                     )
                 }

@@ -27,7 +27,7 @@
     <string name="settings_my_skills_title">My skills</string>
     <string name="settings_my_skills_subtitle">Add, edit and choose your defaults</string>
     <string name="settings_output_size_title">Icon Output Size</string>
-    <string name="settings_output_size_subtitle">%1$d×%1$dpx (%2$s · Crisp on all displays)</string>
+    <string name="settings_output_size_subtitle">%1$d×%2$dpx (%3$s · Crisp on all displays)</string>
     <string name="density_xxhdpi">xxhdpi</string>
     <string name="density_xxxhdpi">xxxhdpi</string>
     <string name="settings_auto_watch_title">Auto-Watch New Installs</string>
