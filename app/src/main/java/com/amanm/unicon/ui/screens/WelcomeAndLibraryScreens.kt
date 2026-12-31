@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Call
@@ -1050,7 +1051,7 @@ private fun IconFamilyStudy(
         )
         // Artwork 2 — chat, 100x100 at (244,98)
         StudyArtwork(
-            icon = Icons.Rounded.ChatBubble,
+            icon = Icons.AutoMirrored.Rounded.Chat,
             tint = MaterialTheme.colorScheme.onSecondaryContainer,
             background = MaterialTheme.colorScheme.secondaryContainer,
             shape = RoundedCornerShape(25.dp * scale),
@@ -1065,7 +1066,7 @@ private fun IconFamilyStudy(
             icon = Icons.Rounded.LocalFlorist,
             background = MaterialTheme.colorScheme.onPrimary,
             tint = MaterialTheme.colorScheme.primary,
-            shape = ScallopedShape(lobes = 8, depthFraction = 0.14f),
+            shape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
             iconSize = 29.dp * scale,
             rotation = -8f,
             modifier = Modifier
