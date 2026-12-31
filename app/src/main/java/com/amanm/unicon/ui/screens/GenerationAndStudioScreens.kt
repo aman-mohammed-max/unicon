@@ -224,6 +224,14 @@ private val RedesignColorOptions = listOf(
     Color(0xFFD7E3FF)
 )
 
+private val RedesignGlyphOptions = listOf(
+    Color(0xFF2C2000),
+    Color(0xFF210538),
+    Color(0xFF0B3D20),
+    Color(0xFF310B1F),
+    Color(0xFF0A165E)
+)
+
 private data class StudioGridEntry(
     val key: String,
     val label: String,
@@ -347,7 +355,15 @@ private fun PromptPill(
             tint = fg,
             modifier = Modifier.size(16.dp)
         )
-        Text(text = text, style = UniconText.body13Medium, color = fg)
+        Text(
+            text = text,
+            style = uniconStyle(
+                size = 13f,
+                weight = FontWeight.Bold,
+                lineHeightPercent = 16f / 13f
+            ),
+            color = fg
+        )
     }
 }
 
@@ -1372,7 +1388,9 @@ fun RedesignIconScreen(
         ?.takeIf { it.isNotBlank() }
         ?: icon?.imagePath.orEmpty()
     val previewPath = if (holdCompareOriginal) icon?.imagePath.orEmpty() else selectedPath
-    val previewColor = RedesignColorOptions[selectedColorIndex.coerceIn(0, RedesignColorOptions.lastIndex)]
+    val previewColorIndex = selectedColorIndex.coerceIn(0, RedesignColorOptions.lastIndex)
+    val previewColor = RedesignColorOptions[previewColorIndex]
+    val previewGlyph = RedesignGlyphOptions[previewColorIndex]
     val fallbackName = stringResource(R.string.redesign_fallback_name)
     val iconName = icon?.appLabel?.takeIf { it.isNotBlank() } ?: fallbackName
     val autoDescribeText = if (state.redesignAutoDescribing) {
@@ -1455,8 +1473,9 @@ fun RedesignIconScreen(
                         ) {
                             IconSampleArtwork(
                                 size = 144.dp,
-                                shape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
+                                shape = ProgressLoadingStar,
                                 containerColor = previewColor,
+                                contentColor = previewGlyph,
                                 fallbackIcon = Icons.Rounded.PhotoCamera,
                                 iconSize = 64.dp,
                                 imagePath = previewPath,
@@ -1602,7 +1621,7 @@ fun RedesignIconScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.PhotoCamera,
                                         contentDescription = null,
-                                        tint = PastelGlyph,
+                                        tint = RedesignGlyphOptions[index],
                                         modifier = Modifier.size(24.dp)
                                     )
                                 }
@@ -1624,13 +1643,15 @@ fun RedesignIconScreen(
                     modifier = Modifier.weight(1f),
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     contentColor = MaterialTheme.colorScheme.onSurface,
-                    height = 56.dp
+                    height = 56.dp,
+                    textStyle = UniconText.title15.copy(lineHeight = 19.sp)
                 )
                 BoldPillButton(
                     text = stringResource(R.string.redesign_use_icon),
                     onClick = onCommitIcon,
                     modifier = Modifier.weight(1f),
-                    height = 56.dp
+                    height = 56.dp,
+                    textStyle = UniconText.title15.copy(lineHeight = 19.sp)
                 )
             }
         }
