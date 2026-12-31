@@ -1111,7 +1111,8 @@ fun ImportBackupScreen(
                             trailing = {
                                 SelectionControl(
                                     selected = state.backupConflictStrategy == BackupConflictStrategy.KEEP_BOTH,
-                                    onClick = { onSelectStrategy(BackupConflictStrategy.KEEP_BOTH) }
+                                    onClick = { onSelectStrategy(BackupConflictStrategy.KEEP_BOTH) },
+                                    unselectedTint = MaterialTheme.colorScheme.outline
                                 )
                             }
                         )
@@ -1124,7 +1125,8 @@ fun ImportBackupScreen(
                             trailing = {
                                 SelectionControl(
                                     selected = state.backupConflictStrategy == BackupConflictStrategy.REPLACE_EXISTING,
-                                    onClick = { onSelectStrategy(BackupConflictStrategy.REPLACE_EXISTING) }
+                                    onClick = { onSelectStrategy(BackupConflictStrategy.REPLACE_EXISTING) },
+                                    unselectedTint = MaterialTheme.colorScheme.outline
                                 )
                             }
                         )
