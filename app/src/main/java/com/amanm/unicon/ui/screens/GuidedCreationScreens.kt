@@ -279,7 +279,7 @@ private fun StyleCard(
             .height(132.dp)
             .clip(shape)
             .background(containerColor)
-            .then(if (selected) Modifier.border(2.dp, scheme.primary, shape) else Modifier)
+            .then(if (selected) Modifier.border(4.dp, scheme.primary, shape) else Modifier)
             .clickable(onClick = onClick)
             .padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 15.dp),
         verticalArrangement = Arrangement.SpaceBetween
