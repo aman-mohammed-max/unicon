@@ -1088,7 +1088,7 @@ private fun StudyArtwork(
 ) {
     Box(
         modifier = modifier
-            .rotate(rotation)
+            .rotate(-rotation)
             .clip(shape)
             .background(background),
         contentAlignment = Alignment.Center

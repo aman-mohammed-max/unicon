@@ -359,7 +359,7 @@ private fun StudyIcon(
     Box(
         modifier = Modifier
             .size(size)
-            .rotate(rotation)
+            .rotate(-rotation)
             .clip(shape)
             .background(silhouetteColor),
         contentAlignment = Alignment.Center
@@ -643,7 +643,7 @@ private fun IconFamilyArtwork(
 ) {
     Box(
         modifier = modifier
-            .rotate(rotation)
+            .rotate(-rotation)
             .then(
             if (silhouetteColor != null) {
                 Modifier

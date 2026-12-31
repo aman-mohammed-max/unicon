@@ -1725,7 +1725,7 @@ fun ChooseVariationScreen(
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                     contentAlignment = Alignment.Center
                 ) {
-                    Box(modifier = Modifier.rotate(5f)) {
+                    Box(modifier = Modifier.rotate(-5f)) {
                         IconSampleArtwork(
                             size = 178.dp,
                             shape = ScallopedShape(lobes = 10, depthFraction = 0.14f),
