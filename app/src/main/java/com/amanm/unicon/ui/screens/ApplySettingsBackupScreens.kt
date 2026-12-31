@@ -1252,15 +1252,17 @@ fun LauncherOptionsScreen(
                         title = stringResource(R.string.launcher_supported_title),
                         subtitle = stringResource(R.string.launcher_supported_subtitle),
                         leadingIcon = Icons.Rounded.Apps,
+                        leadingTint = MaterialTheme.colorScheme.primary,
                         onClick = { showLaunchers = !showLaunchers },
-                        trailing = { UniconChevron() }
+                        trailing = { PrimaryChevron() }
                     )
                     GroupedSettingRow(
                         title = stringResource(R.string.launcher_add_shortcut_title),
                         subtitle = stringResource(R.string.launcher_add_shortcut_subtitle),
                         leadingIcon = Icons.Rounded.AddToHomeScreen,
+                        leadingTint = MaterialTheme.colorScheme.primary,
                         onClick = { showIcons = !showIcons },
-                        trailing = { UniconChevron() }
+                        trailing = { PrimaryChevron() }
                     )
                 }
 
