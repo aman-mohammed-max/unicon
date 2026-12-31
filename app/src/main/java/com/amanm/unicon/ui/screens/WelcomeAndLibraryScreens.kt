@@ -379,7 +379,7 @@ private fun WelcomeThumbZone(
                 icon = Icons.AutoMirrored.Rounded.ArrowForward,
                 height = 64.dp,
                 containerColor = WelcomeHeroStar,
-                contentColor = WelcomeOnStar,
+                contentColor = WelcomeBg,
                 textStyle = WelcomeActionStyle
             )
         }
