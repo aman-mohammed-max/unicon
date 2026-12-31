@@ -28,7 +28,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material.icons.rounded.Chat
+import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -605,7 +605,7 @@ private fun IconFamilyStudy() {
                 .size((95f * scale).dp)
         )
         IconFamilyArtwork(
-            icon = Icons.Rounded.Chat,
+            icon = Icons.Rounded.ChatBubble,
             iconSize = 47.dp,
             silhouetteColor = scheme.secondaryContainer,
             glyphColor = scheme.onSecondaryContainer,
@@ -974,7 +974,7 @@ fun SamplePreviewScreen(
                             val sampleIcons = listOf(
                                 Icons.Rounded.Call,
                                 Icons.Rounded.PhotoCamera,
-                                Icons.Rounded.Chat,
+                                Icons.Rounded.ChatBubble,
                                 Icons.Rounded.NearMe,
                                 Icons.Rounded.PhotoLibrary,
                                 Icons.Rounded.MusicNote
@@ -1331,7 +1331,7 @@ private fun PromptCard(
                 .fillMaxWidth()
                 .height(68.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .border(1.dp, scheme.outline, RoundedCornerShape(16.dp))
+                .border(1.dp, scheme.primary, RoundedCornerShape(16.dp))
                 .padding(horizontal = 14.dp),
             contentAlignment = Alignment.CenterStart
         ) {
@@ -1371,7 +1371,7 @@ private fun AutoDescribeChip(onClick: () -> Unit) {
         modifier = Modifier
             .height(32.dp)
             .clip(CircleShape)
-            .background(scheme.surfaceContainerHigh)
+            .background(scheme.primaryContainer)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1380,7 +1380,7 @@ private fun AutoDescribeChip(onClick: () -> Unit) {
         Icon(
             imageVector = Icons.Rounded.AutoFixHigh,
             contentDescription = null,
-            tint = scheme.primary,
+            tint = scheme.onPrimaryContainer,
             modifier = Modifier.size(16.dp)
         )
         Text(
@@ -1391,7 +1391,7 @@ private fun AutoDescribeChip(onClick: () -> Unit) {
                 lineHeightPercent = 1.15f,
                 display = false
             ),
-            color = scheme.primary
+            color = scheme.onPrimaryContainer
         )
     }
 }
@@ -1404,7 +1404,6 @@ private fun PresetChip(onClick: () -> Unit) {
             .height(32.dp)
             .clip(CircleShape)
             .background(scheme.surface)
-            .border(1.dp, scheme.outlineVariant, CircleShape)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center
@@ -1417,7 +1416,7 @@ private fun PresetChip(onClick: () -> Unit) {
                 lineHeightPercent = 1.33f,
                 display = false
             ),
-            color = scheme.onSurfaceVariant
+            color = scheme.onSurface
         )
     }
 }
@@ -1501,7 +1500,6 @@ private fun AutoColorCard(
                 .fillMaxWidth()
                 .height(38.dp)
                 .clip(CircleShape)
-                .border(1.dp, scheme.outlineVariant, CircleShape)
                 .padding(horizontal = 12.dp),
             contentAlignment = Alignment.CenterStart
         ) {
@@ -1533,7 +1531,7 @@ private fun AutoColorCard(
                 Icon(
                     imageVector = Icons.Rounded.Palette,
                     contentDescription = null,
-                    tint = scheme.onSurfaceVariant,
+                    tint = scheme.primary,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -1605,7 +1603,7 @@ private fun ShapeCard(
                 .fillMaxWidth()
                 .height(40.dp)
                 .clip(RoundedCornerShape(20.dp))
-                .border(1.dp, scheme.outline, RoundedCornerShape(20.dp))
+                .border(1.dp, scheme.outlineVariant, RoundedCornerShape(20.dp))
         ) {
             shapes.forEach { shape ->
                 val selected = selectedShape == shape
@@ -1615,7 +1613,7 @@ private fun ShapeCard(
                         .height(40.dp)
                         .then(
                             if (selected) {
-                                Modifier.background(scheme.secondaryContainer)
+                                Modifier.background(scheme.primaryContainer)
                             } else {
                                 Modifier
                             }
@@ -1631,7 +1629,7 @@ private fun ShapeCard(
                         Icon(
                             imageVector = Icons.Rounded.Check,
                             contentDescription = null,
-                            tint = scheme.onSecondaryContainer,
+                            tint = scheme.onPrimaryContainer,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -1644,7 +1642,7 @@ private fun ShapeCard(
                             display = false
                         ),
                         color = if (selected) {
-                            scheme.onSecondaryContainer
+                            scheme.onPrimaryContainer
                         } else {
                             scheme.onSurface
                         },
