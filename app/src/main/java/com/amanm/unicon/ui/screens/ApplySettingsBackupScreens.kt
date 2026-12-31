@@ -99,6 +99,16 @@ private val SettingsTitle14Style = UniconText.title15.copy(fontSize = 14.sp, lin
 private val SettingsBody12Style = UniconText.body12.copy(lineHeight = 14.sp)
 
 @Composable
+private fun PrimaryChevron() {
+    Icon(
+        imageVector = Icons.Rounded.ChevronRight,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(20.dp)
+    )
+}
+
+@Composable
 private fun fallbackLaunchers(): List<LauncherOptionInfo> = listOf(
     LauncherOptionInfo(
         packageName = "app.lawnchair",
@@ -190,18 +200,19 @@ fun ApplyAndSaveScreen(
                             title = launcher.displayName,
                             subtitle = launcherSubtitleText(launcher),
                             leadingIcon = launcherIcon(launcher.packageName),
+                            leadingTint = MaterialTheme.colorScheme.primary,
                             onClick = { onApplyLauncher(launcher) },
-                            trailing = if (launcher.isActive) {
-                                {
+                            trailing = {
+                                if (launcher.isActive) {
                                     Icon(
                                         imageVector = Icons.Rounded.Check,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(24.dp)
                                     )
+                                } else {
+                                    PrimaryChevron()
                                 }
-                            } else {
-                                null
                             }
                         )
                     }
@@ -217,6 +228,8 @@ fun ApplyAndSaveScreen(
                         title = stringResource(R.string.save_zip_title),
                         subtitle = stringResource(R.string.save_zip_subtitle),
                         leadingIcon = Icons.Rounded.FolderZip,
+                        leadingTint = MaterialTheme.colorScheme.primary,
+                        trailing = { PrimaryChevron() },
                         onClick = onSaveZipImages
                     )
                 }
